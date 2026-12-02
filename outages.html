@@ -1703,7 +1703,9 @@
 
         function getSavedSchedule(date, source) {
             const entry = getLastSchedules()[date]?.[source];
-            return entry?.data && Object.keys(entry.data).length > 0 ? entry : null;
+            if (!entry?.data || Object.keys(entry.data).length === 0) return null;
+            if (source !== 'DTEK') return entry;
+            return { ...entry, coverage: getDtekCoverage(entry.data, entry.coverage?.invalidGroupCount) };
         }
 
         // ---- DTEK schedule (via mirror) ----
@@ -1781,6 +1783,19 @@
             return slots;
         }
 
+        function getDtekCoverage(data, invalidGroupCount) {
+            const expectedGroupIds = Array.from(
+                { length: DTEK_EXPECTED_GROUP_COUNT },
+                (_, index) => `${index + 1}.1`
+            );
+            return {
+                groupCount: Object.keys(data).length,
+                expectedGroupCount: DTEK_EXPECTED_GROUP_COUNT,
+                missingGroupCount: expectedGroupIds.filter(id => !Object.prototype.hasOwnProperty.call(data, id)).length,
+                invalidGroupCount
+            };
+        }
+
         function convertDtekMirror(mirror) {
             if (mirror?.regionId !== 'kyiv' || !mirror.fact?.data) return {};
             const timestamp = kyivWallTimeToISO(mirror.fact.update);
@@ -1802,20 +1817,11 @@
                     } else invalidGroupCount++;
                 });
                 if (Object.keys(data).length > 0) {
-                    const expectedGroupIds = Array.from({ length: DTEK_EXPECTED_GROUP_COUNT / 2 }, (_, index) =>
-                        [`${index + 1}.1`, `${index + 1}.2`]
-                    ).flat();
-                    const groupCount = Object.keys(data).length;
                     entries[date] = {
                         timestamp,
                         source: 'DTEK',
                         data,
-                        coverage: {
-                            groupCount,
-                            expectedGroupCount: DTEK_EXPECTED_GROUP_COUNT,
-                            missingGroupCount: expectedGroupIds.filter(id => !Object.prototype.hasOwnProperty.call(data, id)).length,
-                            invalidGroupCount
-                        }
+                        coverage: getDtekCoverage(data, invalidGroupCount)
                     };
                 }
             });
@@ -3560,7 +3566,8 @@
             if (view.dtek && !view.dtek.live) text += ` · saved copy from ${formatDateTime(view.dtek.timestamp)}`;
             const coverage = view.dtek?.coverage;
             if (coverage && coverage.missingGroupCount > 0) {
-                text += ` · partial coverage: ${coverage.groupCount}/${coverage.expectedGroupCount} groups`;
+                const coveredGroups = coverage.expectedGroupCount - coverage.missingGroupCount;
+                text += ` · partial coverage: ${coveredGroups}/${coverage.expectedGroupCount} groups`;
             }
             if (coverage?.invalidGroupCount > 0) {
                 text += ` · ${coverage.invalidGroupCount} invalid group records omitted`;
