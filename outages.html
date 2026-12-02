@@ -28,6 +28,13 @@
             color: #888;
             margin-bottom: 30px;
         }
+        @media (max-width: 600px) {
+            /* The subtitle wraps differently per view; keep two lines so content below doesn't jump. */
+            .subtitle {
+                line-height: 1.3;
+                min-height: 2.6em;
+            }
+        }
         .container {
             max-width: 1200px;
             margin: 0 auto;
@@ -112,6 +119,12 @@
         .stat-value.good {
             color: #10b981;
         }
+        @media (min-width: 601px) {
+            /* Reserve two lines so wrapping group lists don't shift the page between days. */
+            #stats .stat-value {
+                min-height: 64px;
+            }
+        }
         .stat-label {
             color: #888;
             margin-top: 5px;
@@ -122,6 +135,7 @@
             color: #666;
             cursor: default;
             border-bottom: 1px dashed #555;
+            white-space: nowrap;
         }
         .stat-more:hover {
             color: #aaa;
@@ -380,9 +394,6 @@
                 font-size: 7px;
                 line-height: 12px;
             }
-            .container {
-                padding-bottom: 45px;
-            }
             .refresh-btn {
                 display: none !important;
             }
@@ -397,6 +408,7 @@
             }
             .floating-toolbar select {
                 flex: 1;
+                min-width: 0;
                 max-width: none;
                 font-size: 11px !important;
                 padding: 4px 6px !important;
@@ -404,6 +416,11 @@
             .floating-toolbar button {
                 font-size: 14px !important;
                 padding: 2px 4px !important;
+            }
+            .floating-toolbar .history-nav {
+                min-width: 36px;
+                min-height: 32px;
+                font-size: 12px !important;
             }
         }
         .ranking-list {
@@ -782,6 +799,16 @@
         .group-result .group-schedule {
             margin-top: 12px;
         }
+        .mini-timeline-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 22px;
+            border: 1px dashed #333;
+            border-radius: 6px;
+            color: #777;
+            font-size: 12px;
+        }
         .mini-timeline {
             position: relative;
             height: 22px;
@@ -813,6 +840,15 @@
         }
         .mini-timeline-seg.on {
             background: #166534;
+        }
+        .mini-timeline-seg.possible {
+            background: repeating-linear-gradient(
+                -45deg,
+                #ca8a04,
+                #ca8a04 3px,
+                #a16207 3px,
+                #a16207 6px
+            );
         }
         .mini-timeline-ticks {
             position: relative;
@@ -851,6 +887,10 @@
         }
         .mini-timeline-summary .off-text { color: #ef4444; }
         .mini-timeline-summary .on-text { color: #10b981; }
+        .possible-text {
+            margin-top: 4px;
+            color: #fbbf24;
+        }
         .group-result .group-percentile {
             margin-top: 10px;
             font-size: 13px;
@@ -934,6 +974,53 @@
             margin-bottom: 16px;
             flex-wrap: wrap;
         }
+        @media (max-width: 600px) {
+            .container {
+                padding-bottom: calc(90px + env(safe-area-inset-bottom));
+            }
+            .address-lookup {
+                display: flex;
+                flex-direction: column;
+            }
+            .address-lookup .heatmap-title {
+                margin-bottom: 3px;
+            }
+            .group-result {
+                order: 1;
+                margin-top: 0;
+                padding: 8px 12px 0;
+            }
+            .group-result .group-label {
+                margin-top: 2px;
+            }
+            .group-result .group-schedule {
+                margin-top: 6px;
+            }
+            .group-result .group-percentile {
+                margin-top: 4px;
+            }
+            .group-result .group-percentile > br,
+            .group-result .group-percentile .percentile-comment {
+                display: none;
+            }
+            .address-form {
+                order: 2;
+            }
+            .btn-show-saved {
+                order: 3;
+            }
+            .history-bar {
+                flex-wrap: nowrap;
+                gap: 6px;
+            }
+            .history-bar .history-label {
+                display: none;
+            }
+            .history-bar .history-select {
+                min-width: 0;
+                flex: 1 1 auto;
+            }
+        }
         .history-select {
             background: #16213e;
             color: #e0e0e0;
@@ -964,6 +1051,265 @@
         .history-clear:hover {
             border-color: #e94560;
             color: #e94560;
+        }
+        .history-nav {
+            background: #16213e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #ccc;
+            font-size: 12px;
+            min-width: 32px;
+            min-height: 30px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+        .history-nav:hover:not(:disabled) {
+            border-color: #e94560;
+            color: #fff;
+        }
+        .history-nav:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+        .control-bar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin: 0 -8px 14px;
+            padding: 8px;
+            background: rgba(26, 26, 46, 0.96);
+            border-bottom: 1px solid #2a2a48;
+            backdrop-filter: blur(6px);
+        }
+        .control-bar .day-toggle,
+        .control-bar .history-bar {
+            margin-bottom: 0;
+        }
+        /* Keeps refresh on the same row as the source buttons when the bar wraps. */
+        .control-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .control-refresh {
+            background: #16213e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            min-height: 30px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+        .control-refresh:hover {
+            border-color: #e94560;
+        }
+        @media (max-width: 600px) {
+            /* The floating bottom toolbar takes over on phones, so the control bar scrolls away. */
+            .control-bar {
+                position: static;
+                margin: 0 0 14px;
+                padding: 0;
+                gap: 10px;
+                background: none;
+                border: 0;
+                backdrop-filter: none;
+            }
+            .control-bar > * {
+                width: 100%;
+                justify-content: center;
+            }
+            .control-refresh {
+                display: none;
+            }
+        }
+        .source-modes {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .source-mode-btn {
+            background: #16213e;
+            color: #888;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .source-mode-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            color: #fff;
+        }
+        .source-mode-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+        /* Always-present status card with a fixed row structure, so switching views doesn't shift the page. */
+        .status-panel {
+            display: grid;
+            align-content: start;
+            gap: 6px;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: #16213e;
+            border: 1px solid #2a3557;
+            border-left: 5px solid #475569;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+        .status-panel.ok { border-left-color: #3b82f6; }
+        .status-panel.no-outages { border-left-color: #10b981; }
+        .status-panel.waiting { border-left-color: #60a5fa; }
+        .status-panel.emergency { border-left-color: #dc2626; background: linear-gradient(90deg, rgba(153, 27, 27, 0.45), #16213e 70%); }
+        .status-panel.offline { border-left-color: #f59e0b; background: linear-gradient(90deg, rgba(146, 64, 14, 0.45), #16213e 70%); }
+        .status-panel.snapshot { border-left-color: #7c3aed; }
+        .status-head {
+            font-size: 15px;
+            color: #fff;
+        }
+        /* Reserve typical line counts per row so most views already share one height. */
+        .status-notes {
+            min-height: 1.5em;
+        }
+        @media (max-width: 600px) {
+            .status-sources {
+                flex-direction: column;
+            }
+        }
+        .status-head .status-icon {
+            margin-right: 6px;
+        }
+        .status-head a {
+            color: inherit;
+            text-decoration: underline;
+        }
+        .status-notes p + p {
+            margin-top: 4px;
+        }
+        /* DTEK notices vary in length and arrive asynchronously, so the row is always two lines tall unless expanded. */
+        .status-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 12px;
+            color: #888;
+        }
+        .notice-text {
+            flex: 1;
+            height: 3em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+        }
+        .status-notice.has-notice .notice-text {
+            color: #fbbf24;
+        }
+        .status-notice.expanded .notice-text {
+            height: auto;
+            display: block;
+        }
+        .notice-text .attention-text {
+            white-space: pre-line;
+        }
+        .notice-toggle {
+            flex: none;
+            background: transparent;
+            border: 1px solid currentColor;
+            border-radius: 6px;
+            color: #fbbf24;
+            font-size: 12px;
+            line-height: 16px;
+            padding: 0 8px;
+            cursor: pointer;
+        }
+        .status-sources {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 24px;
+            color: #888;
+            font-size: 12px;
+        }
+        .status-sources .warn {
+            color: #fbbf24;
+        }
+        .source-compare {
+            color: #888;
+            font-size: 12px;
+        }
+        .source-compare.differs {
+            color: #fbbf24;
+        }
+        .source-compare.matches {
+            color: #6ee7b7;
+        }
+        .source-compare button {
+            margin-left: 6px;
+            background: transparent;
+            border: 1px solid currentColor;
+            border-radius: 6px;
+            color: inherit;
+            font-size: 12px;
+            line-height: 16px;
+            padding: 0 8px;
+            vertical-align: top;
+            cursor: pointer;
+        }
+        .source-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: #fff;
+            background: #475569;
+            vertical-align: 1px;
+        }
+        .source-badge.yasno { background: #2563eb; }
+        .source-badge.dtek { background: #d97706; }
+        .source-badge.snapshot { background: #7c3aed; }
+        .source-badge.none { background: #4b5563; }
+        /* Without a schedule, day sections keep their size and show a placeholder instead of collapsing. */
+        .day-section {
+            position: relative;
+        }
+        .no-schedule .day-section > *:not(.heatmap-title) {
+            visibility: hidden;
+        }
+        .no-schedule.history-ranking .ranking-section > *:not(.heatmap-title) {
+            visibility: visible;
+        }
+        .no-schedule .day-section::after {
+            content: 'No schedule for this date';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .no-schedule .ranking-section {
+            min-height: 300px;
+        }
+        .no-schedule .heatmap-container.day-section::after {
+            top: 50px;
+        }
+        .no-schedule.history-ranking .ranking-section::after {
+            content: none;
         }
         .history-toggle-btn {
             background: #16213e;
@@ -1035,25 +1381,49 @@
 <body>
     <div class="container">
         <h1>⚡ Kyiv Power Outage Heatmap</h1>
-        <p class="subtitle">Yasno scheduled outages for Kyiv city</p>
+        <p class="subtitle">Scheduled outages for Kyiv city (YASNO and DTEK)</p>
         
-        <div class="day-toggle">
-            <div class="day-toggle-group">
-                <button class="day-toggle-btn active" data-day="today" id="btnToday">📅 Today<span class="day-date" id="btnTodayDate"></span></button>
-                <button class="day-toggle-btn" data-day="tomorrow" id="btnTomorrow">📅 Tomorrow<span class="day-date" id="btnTomorrowDate"></span></button>
+        <div class="control-bar" id="controlBar">
+            <div class="day-toggle">
+                <div class="day-toggle-group">
+                    <button class="day-toggle-btn active" data-day="today" id="btnToday">📅 Today<span class="day-date" id="btnTodayDate"></span></button>
+                    <button class="day-toggle-btn" data-day="tomorrow" id="btnTomorrow">📅 Tomorrow<span class="day-date" id="btnTomorrowDate"></span></button>
+                </div>
+            </div>
+
+            <div class="history-bar" id="historyBar">
+                <span class="history-label">📜 History:</span>
+                <button class="history-nav" data-history-step="1" title="Older snapshot" aria-label="Older snapshot">◀</button>
+                <select class="history-select" id="historySelect" aria-label="History snapshot">
+                    <option value="live">Latest (live)</option>
+                </select>
+                <button class="history-nav" data-history-step="-1" title="Newer snapshot" aria-label="Newer snapshot">▶</button>
+                <button class="history-clear" id="historyClear" title="Clear history">🗑️</button>
+            </div>
+
+            <div class="control-actions">
+                <div class="source-modes" role="group" aria-label="Schedule source">
+                    <span class="history-label">Source:</span>
+                    <button class="source-mode-btn" data-source-mode="auto" title="Show whichever source published the newest schedule">Auto</button>
+                    <button class="source-mode-btn" data-source-mode="yasno" title="Always show YASNO's schedule">YASNO</button>
+                    <button class="source-mode-btn" data-source-mode="dtek" title="Always show DTEK's schedule">DTEK</button>
+                </div>
+                <button class="control-refresh" id="controlRefresh" title="Refresh and return to the latest data" aria-label="Refresh">🔄</button>
             </div>
         </div>
 
-        <div class="history-bar" id="historyBar" style="display: none;">
-            <span class="history-label">📜 History:</span>
-            <select class="history-select" id="historySelect">
-                <option value="live">Latest (live)</option>
-            </select>
-            <button class="history-clear" id="historyClear" title="Clear history">🗑️</button>
-        </div>
+        <section class="status-panel" id="statusPanel" aria-live="polite">
+            <div class="status-head" id="statusHead"></div>
+            <div class="status-line" id="sourceInfo"></div>
+            <div class="status-notes" id="statusNotes"></div>
+            <div class="status-notice" id="dtekNotice">
+                <div class="notice-text" id="dtekNoticeText"></div>
+                <button type="button" class="notice-toggle" id="dtekNoticeToggle" hidden>More</button>
+            </div>
+            <div class="status-sources" id="sourceStates"></div>
+            <div class="source-compare" id="sourceCompare"></div>
+        </section>
 
-        <div class="status-banner" id="statusBanner" style="display: none;"></div>
-        
         <div class="address-lookup">
             <div class="heatmap-title">🏠 Find Your Group</div>
             <div class="address-form">
@@ -1081,11 +1451,11 @@
             <button class="btn-show-saved" id="btnShowSaved" style="display:none;">📌 Show saved group</button>
         </div>
         
-        <div class="summary-bar" id="summaryBar"></div>
+        <div class="summary-bar day-section" id="summaryBar"></div>
         
-        <div class="stats" id="stats"></div>
+        <div class="stats day-section" id="stats"></div>
 
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section">
             <div class="heatmap-title">📊 Outage Intensity, %</div>
             <div id="heatmapWrapper"></div>
             <div class="legend">
@@ -1097,7 +1467,7 @@
             </div>
         </div>
         
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section">
             <div class="heatmap-title">📈 Outages Over Time</div>
             <div class="bar-chart" id="barChart">
                 <svg width="100%" height="100%" id="lineChart"></svg>
@@ -1106,14 +1476,14 @@
             <div class="chart-legend" id="barChartLegend"></div>
         </div>
         
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section">
             <div class="heatmap-title">🔋 Power Status</div>
             <div id="powerStatusChart" style="height: 60px; position: relative; margin-bottom: 4px;"></div>
             <div class="hour-labels power-status-labels" id="powerStatusLabels"></div>
             <div class="chart-legend" id="powerStatusLegend"></div>
         </div>
         
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section">
             <div class="heatmap-title">🔲 Detailed Grid</div>
             <div class="detailed-grid-wrap" id="detailedGridWrap">
                 <div class="scroll-shadow-right"></div>
@@ -1126,7 +1496,7 @@
             </div>
         </div>
 
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section ranking-section">
             <div class="heatmap-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 🏆 Group Ranking
                 <button class="history-toggle-btn" id="rankingToggle" onclick="toggleRankingHistory()">Overall</button>
@@ -1135,7 +1505,7 @@
             <div id="groupRanking"></div>
         </div>
 
-        <div class="heatmap-container">
+        <div class="heatmap-container day-section ranking-section">
             <div class="heatmap-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 🔌 Power Loss Leaderboard
                 <button class="history-toggle-btn" id="leaderboardToggle" onclick="toggleRankingHistory()">Overall</button>
@@ -1160,6 +1530,9 @@
     
     <script>
         const API_URL = 'https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/25/dsos/902/planned-outages';
+        // Unofficial mirror of the DTEK-KEM schedule page, refreshed by its own CI job.
+        const DTEK_MIRROR_URL = 'https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/kyiv.json';
+        const DTEK_MIRROR_TIMEOUT_MS = 10000;
         
         const CORSPROXY_KEY = '';
 
@@ -1175,11 +1548,44 @@
         const HISTORY_KEY = 'outageHistory';
         const MAX_DAYS = 30;
         const MAX_SNAPSHOTS_PER_DAY = 4;
+        // Latest usable schedule per date and source: { date: { YASNO: entry, DTEK: entry } }.
+        const LAST_SCHEDULES_KEY = 'outageSourceSchedules';
+        const MAX_LAST_SCHEDULE_DAYS = 3;
+        const SOURCE_MODE_KEY = 'outageSourceMode';
+        const HISTORY_SELECTION_KEY = 'outageHistorySelection';
+        const SOURCES = ['YASNO', 'DTEK'];
+        const DTEK_EXPECTED_GROUP_COUNT = 60;
+        const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+        let memoryHistory = {};
+        let memorySchedules = {};
+        let historyStorageWarningShown = false;
 
         function getHistory() {
+            let stored = {};
             try {
-                return JSON.parse(localStorage.getItem(HISTORY_KEY)) || {};
-            } catch { return {}; }
+                const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY));
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) stored = parsed;
+            } catch (error) {
+                if (!historyStorageWarningShown) {
+                    console.warn('Could not read saved outage history:', error);
+                    historyStorageWarningShown = true;
+                }
+            }
+
+            const history = { ...stored };
+            Object.entries(memoryHistory).forEach(([date, memoryEntry]) => {
+                const snapshots = [...(history[date]?.snapshots || [])];
+                const known = new Set(snapshots.map(snapshot => snapshot.id || `${snapshot.timestamp}|${JSON.stringify(snapshot.data)}`));
+                (memoryEntry.snapshots || []).forEach(snapshot => {
+                    const id = snapshot.id || `${snapshot.timestamp}|${JSON.stringify(snapshot.data)}`;
+                    if (!known.has(id)) snapshots.push(snapshot);
+                });
+                if (snapshots.length) {
+                    history[date] = { snapshots: snapshots.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)) };
+                }
+            });
+            return history;
         }
 
         function saveHistory(history) {
@@ -1188,12 +1594,331 @@
             if (dates.length > MAX_DAYS) {
                 dates.slice(MAX_DAYS).forEach(d => delete history[d]);
             }
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            memoryHistory = history;
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+                return true;
+            } catch (error) {
+                console.warn('Could not persist outage history; it remains available for this tab:', error);
+                return false;
+            }
         }
 
-        function getDateFromData(data) {
-            const first = Object.values(data)[0];
-            return first?.today?.date?.split('T')[0] || new Date().toISOString().split('T')[0];
+        function getDateFromData(data, day = 'today') {
+            const groups = Object.values(data);
+            const date = groups.find(group => group?.[day]?.date)?.[day]?.date;
+            return date?.split('T')[0] || kyivTodayKey(day === 'tomorrow' ? 1 : 0);
+        }
+
+        function getLastSchedules() {
+            let stored = {};
+            try {
+                stored = JSON.parse(localStorage.getItem(LAST_SCHEDULES_KEY)) || {};
+            } catch {
+                stored = {};
+            }
+            const schedules = { ...stored };
+            Object.entries(memorySchedules).forEach(([date, memorySources]) => {
+                const sources = { ...(schedules[date] || {}) };
+                Object.entries(memorySources).forEach(([source, entry]) => {
+                    if (!sources[source] || isNewer(entry, sources[source])) sources[source] = entry;
+                });
+                schedules[date] = sources;
+            });
+            return schedules;
+        }
+
+        function getDayStatuses(data, day) {
+            return new Set(Object.values(data || {}).map(group => group?.[day]?.status).filter(Boolean));
+        }
+
+        function hasUnavailableSchedule(data, day) {
+            const statuses = getDayStatuses(data, day);
+            return statuses.has('EmergencyShutdowns') || statuses.has('WaitingForSchedule');
+        }
+
+        function isNewer(entry, other) {
+            const time = Date.parse(entry?.timestamp);
+            const otherTime = Date.parse(other?.timestamp);
+            return Number.isFinite(time) && (!Number.isFinite(otherTime) || time > otherTime);
+        }
+
+        function rememberSchedules(entries) {
+            const schedules = getLastSchedules();
+            let changed = false;
+
+            Object.entries(entries).forEach(([date, entry]) => {
+                const bySource = schedules[date] && !schedules[date].data ? schedules[date] : {};
+                const previous = bySource[entry.source];
+                if (previous && isNewer(previous, entry)) return;
+                if (JSON.stringify(previous) === JSON.stringify(entry)) return;
+                bySource[entry.source] = entry;
+                schedules[date] = bySource;
+                changed = true;
+            });
+
+            if (!changed) return false;
+
+            const dates = Object.keys(schedules).sort().reverse();
+            dates.slice(MAX_LAST_SCHEDULE_DAYS).forEach(date => delete schedules[date]);
+            memorySchedules = schedules;
+            try {
+                localStorage.setItem(LAST_SCHEDULES_KEY, JSON.stringify(schedules));
+            } catch (error) {
+                console.warn('Could not save the last published outage schedule:', error);
+                return false;
+            }
+            return true;
+        }
+
+        function hasUsableSchedule(data, day) {
+            return getDayStatuses(data, day).size > 0 && !hasUnavailableSchedule(data, day);
+        }
+
+        // Normalises one YASNO day into the stored shape, where the day is always under `today`.
+        function yasnoDayEntry(data, day) {
+            const firstGroup = Object.values(data)[0];
+            const dayData = {};
+            Object.entries(data).forEach(([groupId, group]) => {
+                if (group[day]) {
+                    dayData[groupId] = { today: group[day], updatedOn: group.updatedOn };
+                }
+            });
+            return {
+                timestamp: firstGroup?.updatedOn || new Date().toISOString(),
+                source: 'YASNO',
+                data: dayData
+            };
+        }
+
+        function storeLastUsableSchedules(data) {
+            const entries = {};
+            ['today', 'tomorrow'].forEach(day => {
+                if (hasUsableSchedule(data, day)) {
+                    entries[getDateFromData(data, day)] = yasnoDayEntry(data, day);
+                }
+            });
+            return rememberSchedules(entries);
+        }
+
+        function getSavedSchedule(date, source) {
+            const entry = getLastSchedules()[date]?.[source];
+            return entry?.data && Object.keys(entry.data).length > 0 ? entry : null;
+        }
+
+        // ---- DTEK schedule (via mirror) ----
+        const KYIV_TIME_ZONE = 'Europe/Kyiv';
+        // DTEK hourly codes split into [first half-hour, second half-hour].
+        const DTEK_HALF_HOURS = {
+            yes: ['NotPlanned', 'NotPlanned'],
+            no: ['Definite', 'Definite'],
+            first: ['Definite', 'NotPlanned'],
+            second: ['NotPlanned', 'Definite'],
+            maybe: ['Possible', 'Possible'],
+            mfirst: ['Possible', 'NotPlanned'],
+            msecond: ['NotPlanned', 'Possible']
+        };
+
+        function kyivParts(date) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: KYIV_TIME_ZONE, hourCycle: 'h23',
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            }).formatToParts(date);
+            return Object.fromEntries(parts.filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
+        }
+
+        function kyivDateKey(unixSeconds) {
+            const p = kyivParts(new Date(unixSeconds * 1000));
+            return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+        }
+
+        // Converts DTEK's "dd.MM.yyyy HH:mm" Kyiv wall-clock time to an ISO timestamp.
+        function kyivWallTimeToISO(text) {
+            const m = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})$/.exec(text || '');
+            if (!m) return null;
+            const [, dayText, monthText, yearText, hourText, minuteText] = m;
+            const [day, month, year, hour, minute] = [dayText, monthText, yearText, hourText, minuteText].map(Number);
+            if (hour > 23 || minute > 59) return null;
+
+            const wallTime = Date.UTC(year, month - 1, day, hour, minute);
+            const utcDate = new Date(wallTime);
+            if (utcDate.getUTCFullYear() !== year || utcDate.getUTCMonth() !== month - 1 || utcDate.getUTCDate() !== day) return null;
+
+            const offsets = new Set([-24, 0, 24].map(offsetHours => {
+                const sample = kyivParts(new Date(wallTime + offsetHours * 60 * 60 * 1000));
+                return Date.UTC(sample.year, sample.month - 1, sample.day, sample.hour, sample.minute, sample.second) -
+                    (wallTime + offsetHours * 60 * 60 * 1000);
+            }));
+            const matches = [...offsets]
+                .map(offset => wallTime - offset)
+                .filter(timestamp => {
+                    const parts = kyivParts(new Date(timestamp));
+                    return parts.year === year && parts.month === month && parts.day === day &&
+                        parts.hour === hour && parts.minute === minute;
+                })
+                .sort((a, b) => a - b);
+            return matches.length ? new Date(matches[0]).toISOString() : null;
+        }
+
+        function dtekHoursToSlots(hours) {
+            const halves = [];
+            for (let hour = 1; hour <= 24; hour++) {
+                const pair = DTEK_HALF_HOURS[hours?.[hour]];
+                if (!pair) return null;
+                halves.push(...pair);
+            }
+
+            const slots = [];
+            halves.forEach((type, index) => {
+                const last = slots[slots.length - 1];
+                if (last && last.type === type) {
+                    last.end += 30;
+                } else {
+                    slots.push({ start: index * 30, end: index * 30 + 30, type });
+                }
+            });
+            return slots;
+        }
+
+        function convertDtekMirror(mirror) {
+            if (mirror?.regionId !== 'kyiv' || !mirror.fact?.data) return {};
+            const timestamp = kyivWallTimeToISO(mirror.fact.update);
+            if (!timestamp) return {};
+
+            const entries = {};
+            Object.entries(mirror.fact.data).forEach(([unixSeconds, groups]) => {
+                const date = kyivDateKey(Number(unixSeconds));
+                const data = {};
+                let invalidGroupCount = 0;
+                Object.entries(groups || {}).forEach(([dtekGroup, hours]) => {
+                    const groupId = /^GPV(\d+\.\d+)$/.exec(dtekGroup)?.[1];
+                    const slots = groupId && dtekHoursToSlots(hours);
+                    if (slots) {
+                        data[groupId] = {
+                            today: { date: `${date}T00:00:00`, status: 'ScheduleApplies', slots },
+                            updatedOn: timestamp
+                        };
+                    } else invalidGroupCount++;
+                });
+                if (Object.keys(data).length > 0) {
+                    const expectedGroupIds = Array.from({ length: DTEK_EXPECTED_GROUP_COUNT / 2 }, (_, index) =>
+                        [`${index + 1}.1`, `${index + 1}.2`]
+                    ).flat();
+                    const groupCount = Object.keys(data).length;
+                    entries[date] = {
+                        timestamp,
+                        source: 'DTEK',
+                        data,
+                        coverage: {
+                            groupCount,
+                            expectedGroupCount: DTEK_EXPECTED_GROUP_COUNT,
+                            missingGroupCount: expectedGroupIds.filter(id => !Object.prototype.hasOwnProperty.call(data, id)).length,
+                            invalidGroupCount
+                        }
+                    };
+                }
+            });
+            return entries;
+        }
+
+        function kyivTodayKey(offsetDays = 0) {
+            const p = kyivParts(new Date());
+            return new Date(Date.UTC(p.year, p.month - 1, p.day + offsetDays)).toISOString().slice(0, 10);
+        }
+
+        function mirrorAttentionText(attention) {
+            const text = typeof attention === 'string' ? attention : attention?.text;
+            if (typeof text !== 'string' || !text.trim()) return null;
+            // The mirror documents plain text; strip markup defensively without executing it.
+            return new DOMParser().parseFromString(text, 'text/html').body.textContent.trim() || null;
+        }
+
+        // Result of the latest mirror request in this page session.
+        let dtekState = { status: 'pending', entries: {} };
+
+        async function fetchDtekSchedules() {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), DTEK_MIRROR_TIMEOUT_MS);
+            try {
+                const response = await fetch(DTEK_MIRROR_URL, { cache: 'no-cache', signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const mirror = await response.json();
+                const entries = convertDtekMirror(mirror);
+                const scrape = mirror?.lastUpdateStatus || {};
+                dtekState = {
+                    status: 'ok',
+                    entries,
+                    attention: mirrorAttentionText(mirror?.attention),
+                    scrapeOk: scrape.ok !== false,
+                    scrapeAt: scrape.at || mirror?.lastUpdated || null,
+                    fetchedAt: new Date().toISOString()
+                };
+                rememberSchedules(entries);
+            } catch (error) {
+                console.warn('DTEK mirror unavailable:', error.message);
+                dtekState = { status: 'failed', entries: {}, error: error.name === 'AbortError' ? 'timed out' : error.message };
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        // ---- Source resolution ----
+        let sourceMode = (() => {
+            try {
+                const saved = localStorage.getItem(SOURCE_MODE_KEY);
+                return ['auto', 'yasno', 'dtek'].includes(saved) ? saved : 'auto';
+            } catch {
+                return 'auto';
+            }
+        })();
+
+        function getDayDate(day) {
+            return kyivTodayKey(day === 'tomorrow' ? 1 : 0);
+        }
+
+        function getSourceSchedule(source, day) {
+            const date = getDayDate(day);
+            let live = null;
+            if (source === 'YASNO' && outageData && hasUsableSchedule(outageData, day) &&
+                getDateFromData(outageData, day) === date) {
+                live = yasnoDayEntry(outageData, day);
+            } else if (source === 'DTEK') {
+                live = dtekState.entries[date] || null;
+            }
+            const saved = getSavedSchedule(date, source);
+            if (live && !isNewer(saved, live)) return { ...live, live: true };
+            return saved ? { ...saved, live: false } : null;
+        }
+
+        function resolveSchedule(day) {
+            const yasno = getSourceSchedule('YASNO', day);
+            const dtek = getSourceSchedule('DTEK', day);
+            let chosen;
+            if (sourceMode === 'yasno') chosen = yasno;
+            else if (sourceMode === 'dtek') chosen = dtek;
+            else chosen = isNewer(dtek, yasno) ? dtek : (yasno || dtek);
+            return { yasno, dtek, chosen };
+        }
+
+        function definiteMask(dayData) {
+            const mask = new Array(48).fill('0');
+            (dayData?.slots || []).forEach(slot => {
+                if (slot.type !== 'Definite') return;
+                for (let i = Math.floor(slot.start / 30); i < Math.ceil(slot.end / 30) && i < 48; i++) mask[i] = '1';
+            });
+            return mask.join('');
+        }
+
+        function compareSchedules(a, b) {
+            const ids = new Set([...Object.keys(a.data), ...Object.keys(b.data)]);
+            let differing = 0;
+            ids.forEach(id => {
+                if (!Object.prototype.hasOwnProperty.call(a.data, id) ||
+                    !Object.prototype.hasOwnProperty.call(b.data, id) ||
+                    definiteMask(a.data[id]?.today) !== definiteMask(b.data[id]?.today)) differing++;
+            });
+            return { differing, total: ids.size };
         }
 
         function storeSnapshot(data) {
@@ -1211,11 +1936,20 @@
 
             const firstGroup = Object.values(data)[0];
             const timestamp = firstGroup?.updatedOn || new Date().toISOString();
-            snaps.push({ timestamp, data });
+            const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+            snaps.push({ id, timestamp, data });
 
             // Keep only latest MAX_SNAPSHOTS_PER_DAY
             if (snaps.length > MAX_SNAPSHOTS_PER_DAY) {
-                history[dateKey].snapshots = snaps.slice(-MAX_SNAPSHOTS_PER_DAY);
+                const selectedIndex = viewingSnapshot?.key.startsWith(`${dateKey}|`)
+                    ? snaps.findIndex(snapshot => snapshotKeySuffix(snapshot) === snapshotKeySuffix(viewingSnapshot))
+                    : -1;
+                const retained = snaps.slice(-MAX_SNAPSHOTS_PER_DAY);
+                if (selectedIndex >= 0 && !retained.includes(snaps[selectedIndex])) {
+                    retained[0] = snaps[selectedIndex];
+                    retained.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+                }
+                history[dateKey].snapshots = retained;
             }
 
             saveHistory(history);
@@ -1225,50 +1959,51 @@
         function renderHistorySelector() {
             const history = getHistory();
             const select = document.getElementById('historySelect');
-            const bar = document.getElementById('historyBar');
             const dates = Object.keys(history).sort().reverse();
-
-            if (dates.length === 0) {
-                bar.style.display = 'none';
-                return;
-            }
-
-            bar.style.display = 'flex';
             const currentValue = select.value;
             select.innerHTML = '<option value="live">Latest (live)</option>';
 
             dates.forEach(dateStr => {
                 const snaps = history[dateStr].snapshots;
-                const d = new Date(dateStr + 'T00:00:00');
-                const dateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' });
+                const dateLabel = formatDateKey(dateStr, { month: 'short', day: 'numeric', weekday: 'short' });
 
                 snaps.slice().reverse().forEach((snap, revIdx) => {
-                    const t = new Date(snap.timestamp);
-                    const timeLabel = t.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
-                    const key = `${dateStr}|${snap.timestamp}`;
-                    const label = `${dateLabel} @ ${timeLabel}`;
+                    const timeLabel = formatDateTime(snap.timestamp);
+                    const key = snapshotKey(dateStr, snap);
+                    const sameTimeSnapshots = snaps.filter(item => item.timestamp === snap.timestamp);
+                    const revision = sameTimeSnapshots.indexOf(snap) + 1;
+                    const label = `YASNO · ${dateLabel} @ ${timeLabel}${sameTimeSnapshots.length > 1 ? ` · revision ${revision}` : ''}`;
                     select.innerHTML += `<option value="${key}">${label}</option>`;
                 });
             });
 
             // Restore selection if still valid
-            if (select.querySelector(`option[value="${currentValue}"]`)) {
+            if ([...select.options].some(option => option.value === currentValue)) {
                 select.value = currentValue;
             } else {
                 select.value = 'live';
+                // The viewed snapshot was pruned; fall back to live instead of a mismatched view.
+                if (viewingSnapshot) setSnapshotMode(null);
             }
             syncFloatingHistory();
         }
 
         function syncFloatingHistory() {
-            const floating = document.getElementById('floatingHistorySelect');
-            if (!floating) return;
             const main = document.getElementById('historySelect');
-            floating.innerHTML = main.innerHTML;
-            floating.value = main.value;
+            const floating = document.getElementById('floatingHistorySelect');
+            if (floating) {
+                floating.innerHTML = main.innerHTML;
+                floating.value = main.value;
+            }
+            const index = main.selectedIndex;
+            const last = main.options.length - 1;
+            document.querySelectorAll('[data-history-step]').forEach(btn => {
+                const step = Number(btn.dataset.historyStep);
+                btn.disabled = index < 0 || index + step < 0 || index + step > last;
+            });
         }
 
-        let viewingSnapshot = null; // null = live, or { timestamp } when viewing history
+        let viewingSnapshot = null; // null = live, or { key, timestamp, data } when viewing history
 
         function setSnapshotMode(snapshot) {
             viewingSnapshot = snapshot;
@@ -1285,6 +2020,10 @@
                 btn.style.opacity = snapshot ? '0.4' : '';
                 btn.style.pointerEvents = snapshot ? 'none' : '';
             });
+            // Snapshots are always YASNO data, so the source choice doesn't apply.
+            document.querySelectorAll('.source-mode-btn').forEach(btn => {
+                btn.disabled = !!snapshot;
+            });
             // Reset to "today" view when entering snapshot mode
             if (snapshot && showHistoryRanking) {
                 showHistoryRanking = false;
@@ -1295,38 +2034,78 @@
                 document.getElementById('rankingDaysInfo').style.display = 'none';
                 document.getElementById('leaderboardDaysInfo').style.display = 'none';
             }
+            try {
+                if (snapshot) sessionStorage.setItem(HISTORY_SELECTION_KEY, snapshot.key);
+                else sessionStorage.removeItem(HISTORY_SELECTION_KEY);
+            } catch (error) {
+                console.warn('Could not persist the selected outage snapshot:', error);
+            }
         }
 
-        document.getElementById('historySelect').addEventListener('change', (e) => {
-            // Sync floating selector
-            const floating = document.getElementById('floatingHistorySelect');
-            if (floating) floating.value = e.target.value;
-            const val = e.target.value;
-            if (val === 'live') {
-                setSnapshotMode(null);
-                if (outageData) {
-                    renderAll(outageData, selectedDay);
-                }
-                return;
+        function findSnapshot(value) {
+            const separator = String(value).indexOf('|');
+            if (separator < 0) return null;
+            const dateStr = value.slice(0, separator);
+            const idOrTimestamp = value.slice(separator + 1);
+            const snap = getHistory()[dateStr]?.snapshots.find(snapshot =>
+                snapshot.id === idOrTimestamp || snapshot.timestamp === idOrTimestamp ||
+                (!snapshot.id && snapshotKeySuffix(snapshot) === idOrTimestamp)
+            );
+            return snap ? { key: snapshotKey(dateStr, snap), id: snap.id, timestamp: snap.timestamp, data: snap.data } : null;
+        }
+
+        function snapshotKeySuffix(snapshot) {
+            return snapshot.id || `${snapshot.timestamp}-${snapshotHash(snapshot.data)}`;
+        }
+
+        function snapshotKey(date, snapshot) {
+            return `${date}|${snapshotKeySuffix(snapshot)}`;
+        }
+
+        function snapshotHash(data) {
+            const text = JSON.stringify(data);
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
             }
-            const [dateStr, timestamp] = val.split('|');
-            const history = getHistory();
-            const snap = history[dateStr]?.snapshots.find(s => s.timestamp === timestamp);
-            if (snap) {
-                setSnapshotMode({ timestamp: snap.timestamp });
-                renderAll(snap.data, 'today');
-            }
+            return (hash >>> 0).toString(36);
+        }
+
+        // Single entry point for every history control (main select, floating select, prev/next).
+        function selectHistory(value, { render = true } = {}) {
+            const main = document.getElementById('historySelect');
+            const snapshot = value === 'live' ? null : findSnapshot(value);
+            main.value = snapshot ? snapshot.key : 'live';
+            setSnapshotMode(snapshot);
+            syncFloatingHistory();
+            if (render) renderView();
+        }
+
+        function stepHistory(step) {
+            const main = document.getElementById('historySelect');
+            const option = main.options[main.selectedIndex + step];
+            if (option) selectHistory(option.value);
+        }
+
+        document.getElementById('historySelect').addEventListener('change', (e) => selectHistory(e.target.value));
+        document.querySelectorAll('#historyBar [data-history-step]').forEach(btn => {
+            btn.addEventListener('click', () => stepHistory(Number(btn.dataset.historyStep)));
         });
 
         document.getElementById('historyClear').addEventListener('click', () => {
             if (!confirm('Clear all saved history?')) return;
-            localStorage.removeItem(HISTORY_KEY);
-            setSnapshotMode(null);
+            memoryHistory = {};
+            memorySchedules = {};
+            try {
+                localStorage.removeItem(HISTORY_KEY);
+                localStorage.removeItem(LAST_SCHEDULES_KEY);
+            } catch (error) {
+                console.warn('Could not clear persisted outage history:', error);
+            }
             document.getElementById('historySelect').value = 'live';
             renderHistorySelector();
-            if (outageData) {
-                renderAll(outageData, selectedDay);
-            }
+            selectHistory('live');
         });
 
         // Add loading and error styles
@@ -1370,44 +2149,6 @@
             .error button:hover {
                 background: #d63050;
             }
-            .status-banner {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                border-radius: 10px;
-                padding: 16px 20px;
-                margin: 15px 0;
-                font-size: 15px;
-                line-height: 1.5;
-            }
-            .status-banner.emergency {
-                background: linear-gradient(135deg, #7f1d1d, #991b1b);
-                border: 1px solid #dc2626;
-                color: #fecaca;
-            }
-            .status-banner.waiting {
-                background: linear-gradient(135deg, #1e3a5f, #1e40af);
-                border: 1px solid #3b82f6;
-                color: #bfdbfe;
-            }
-            .status-banner.no-outages {
-                background: linear-gradient(135deg, #064e3b, #065f46);
-                border: 1px solid #10b981;
-                color: #a7f3d0;
-            }
-            .status-banner .banner-icon {
-                font-size: 28px;
-                flex-shrink: 0;
-            }
-            .status-banner a {
-                color: inherit;
-                opacity: 0.85;
-                text-decoration: underline;
-            }
-            .status-banner a:hover {
-                opacity: 1;
-                color: #fff;
-            }
             .floating-toolbar {
                 position: fixed;
                 top: 20px;
@@ -1449,34 +2190,34 @@
             .floating-toolbar button:hover {
                 background: #1f2b4a;
             }
-            .refresh-btn {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                padding: 10px 20px;
-                background: #16213e;
-                color: #fff;
-                border: 1px solid #333;
-                border-radius: 8px;
-                cursor: pointer;
-                font-size: 14px;
-                z-index: 100;
-                transition: background 0.2s;
-            }
-            .refresh-btn:hover {
-                background: #1f2b4a;
-            }
-            .last-updated {
-                text-align: center;
-                color: #666;
+            .floating-toolbar .history-nav {
+                border: 1px solid #444;
                 font-size: 12px;
-                margin-bottom: 20px;
+            }
+            .floating-toolbar .history-nav:disabled {
+                opacity: 0.3;
+            }
+            .floating-toolbar .source-badge {
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            @media (min-width: 601px) {
+                .floating-toolbar {
+                    display: none;
+                }
             }
         `;
         document.head.appendChild(style);
         
         let outageData = null;
         let selectedDay = 'today';
+        let yasnoError = null;
+        let dataLoaded = false;
+        // What is currently on screen (live, saved fallback, or history snapshot).
+        let displayData = null;
+        let displayDay = 'today';
+        let displayIsToday = true;
+        let lastRenderArgs = null;
 
         // Parse data and calculate outages per 30-min slot
         function parseOutages(data, day) {
@@ -1488,28 +2229,29 @@
             
             groups.forEach(groupId => {
                 const slots = data[groupId][day]?.slots || [];
-                groupSlotData[groupId] = new Array(48).fill(false);
+                groupSlotData[groupId] = new Array(48).fill('NotPlanned');
                 groupStats[groupId] = { outageMinutes: 0, outagePeriods: [] };
                 
                 slots.forEach(slot => {
+                    if (slot.type === 'Definite' || slot.type === 'Possible') {
+                        const startSlot = Math.max(0, Math.floor(slot.start / 30));
+                        const endSlot = Math.min(48, Math.ceil(slot.end / 30));
+                        for (let s = startSlot; s < endSlot; s++) {
+                            const current = groupSlotData[groupId][s];
+                            if (slot.type === 'Definite' && current !== 'Definite') {
+                                groupSlotData[groupId][s] = slot.type;
+                                slotOutages[s]++;
+                            } else if (slot.type === 'Possible' && current === 'NotPlanned') {
+                                groupSlotData[groupId][s] = slot.type;
+                            }
+                        }
+                    }
+
                     if (slot.type === 'Definite') {
                         // Calculate outage duration
                         groupStats[groupId].outageMinutes += (slot.end - slot.start);
                         groupStats[groupId].outagePeriods.push({ start: slot.start, end: slot.end });
                         
-                        const startSlot = Math.floor(slot.start / 30);
-                        const endSlot = Math.ceil(slot.end / 30);
-                        
-                        for (let s = startSlot; s < endSlot && s < 48; s++) {
-                            const slotStart = s * 30;
-                            const slotEnd = (s + 1) * 30;
-                            if (slot.start < slotEnd && slot.end > slotStart) {
-                                if (!groupSlotData[groupId][s]) {
-                                    groupSlotData[groupId][s] = true;
-                                    slotOutages[s]++;
-                                }
-                            }
-                        }
                     }
                 });
             });
@@ -1814,7 +2556,7 @@
             
             // Add legend below labels (same style as Outages Over Time)
             const legendContainer = document.getElementById('powerStatusLegend');
-            legendContainer.innerHTML = '<span style="color:#ef4444;">●</span> Power OFF &nbsp;&nbsp; <span style="color:#10b981;">●</span> Power ON';
+            legendContainer.innerHTML = '<span style="color:#ef4444;">●</span> Power OFF &nbsp;&nbsp; <span style="color:#10b981;">●</span> Power ON &nbsp;&nbsp; <span style="color:#888;">Possible outages are not counted</span>';
         }
 
         function renderDetailedGrid(groupHourData, groups) {
@@ -1855,6 +2597,7 @@
                     label.setAttribute('aria-label', `Show detailed schedule for group ${formatGroupId(groupId, groups)}`);
                 }
                 label.textContent = formatGroupId(groupId, groups);
+                label.dataset.group = groupId.split('.')[0];
                 label.className = 'grid-sticky-label';
                 if (isCompactGrid) label.classList.add('grid-group-toggle');
                 row.appendChild(label);
@@ -1862,12 +2605,22 @@
                 for (let s = 0; s < 48; s++) {
                     const cell = document.createElement('div');
                     cell.className = 'group-cell';
-                    const hasOutage = groupHourData[groupId][s];
-                    cell.style.backgroundColor = hasOutage ? '#ef4444' : '#10b981';
+                    const slotType = groupHourData[groupId][s];
+                    cell.classList.toggle('possible', slotType === 'Possible');
+                    cell.style.backgroundColor = slotType === 'Definite' ? '#ef4444'
+                        : slotType === 'Possible' ? '#eab308' : '#10b981';
+                    if (slotType === 'Possible') {
+                        cell.style.backgroundImage = 'repeating-linear-gradient(-45deg, #eab308, #eab308 3px, #ca8a04 3px, #ca8a04 6px)';
+                    }
+                    cell.title = `${formatGroupId(groupId, groups)} · ${formatSlotTime(s)}-${formatSlotTime(s + 1)} · ${
+                        slotType === 'Definite' ? 'Definite outage' : slotType === 'Possible' ? 'Possible outage' : 'Power on'
+                    }`;
                     
                     cell.addEventListener('mouseenter', (e) => {
                         tooltip.style.display = 'block';
-                        tooltip.innerHTML = `<strong>Group ${formatGroupId(groupId, groups)}</strong><br>${formatSlotTime(s)} - ${formatSlotTime(s + 1)}<br>${hasOutage ? '⚠️ Outage' : '✅ Power on'}`;
+                        const state = slotType === 'Definite' ? '⚠️ Definite outage'
+                            : slotType === 'Possible' ? '⚠️ Possible outage' : '✅ Power on';
+                        tooltip.innerHTML = `<strong>Group ${formatGroupId(groupId, groups)}</strong><br>${formatSlotTime(s)} - ${formatSlotTime(s + 1)}<br>${state}`;
                         tooltip.style.left = (e.clientX + 10) + 'px';
                         tooltip.style.top = (e.clientY + 10) + 'px';
                     });
@@ -1897,10 +2650,17 @@
                         slots.className = 'grid-expanded-slots';
                         for (let slot = start; slot < end; slot++) {
                             const cell = document.createElement('div');
-                            const hasOutage = groupHourData[groupId][slot];
+                            const slotType = groupHourData[groupId][slot];
                             cell.className = 'group-cell';
-                            cell.style.backgroundColor = hasOutage ? '#ef4444' : '#10b981';
-                            cell.title = `Group ${formatGroupId(groupId, groups)}: ${formatSlotTime(slot)}-${formatSlotTime(slot + 1)} ${hasOutage ? 'Outage' : 'Power on'}`;
+                            cell.classList.toggle('possible', slotType === 'Possible');
+                            cell.style.backgroundColor = slotType === 'Definite' ? '#ef4444'
+                                : slotType === 'Possible' ? '#eab308' : '#10b981';
+                            if (slotType === 'Possible') {
+                                cell.style.backgroundImage = 'repeating-linear-gradient(-45deg, #eab308, #eab308 3px, #ca8a04 3px, #ca8a04 6px)';
+                            }
+                            cell.title = `Group ${formatGroupId(groupId, groups)}: ${formatSlotTime(slot)}-${formatSlotTime(slot + 1)} ${
+                                slotType === 'Definite' ? 'Definite outage' : slotType === 'Possible' ? 'Possible outage' : 'Power on'
+                            }`;
                             slots.appendChild(cell);
                         }
                         section.appendChild(slots);
@@ -2035,18 +2795,15 @@
             dates.forEach(dateStr => {
                 const snaps = history[dateStr].snapshots;
                 if (snaps.length === 0) return;
-                // Pick best snapshot: latest that has real schedule (not emergency/no-outages)
-                // Fall back to latest if all snapshots are emergency or no-outages
                 let data = null;
                 for (let i = snaps.length - 1; i >= 0; i--) {
                     const d = snaps[i].data;
-                    const statuses = new Set(Object.values(d).map(g => g.today?.status).filter(Boolean));
-                    if (!statuses.has('EmergencyShutdowns') && !(statuses.size === 1 && statuses.has('NoOutages'))) {
+                    if (hasUsableSchedule(d, 'today')) {
                         data = d;
                         break;
                     }
                 }
-                if (!data) data = snaps[snaps.length - 1].data;
+                if (!data) return;
                 const groups = Object.keys(data);
                 if (allGroups.length === 0) allGroups = groups;
                 dayCount++;
@@ -2063,7 +2820,7 @@
                 });
             });
 
-            return { totals, dayCount, allGroups };
+            return dayCount ? { totals, dayCount, allGroups } : null;
         }
 
         function toggleRankingHistory() {
@@ -2074,38 +2831,7 @@
                 b.textContent = showHistoryRanking ? 'Today' : 'Overall';
             });
 
-            if (showHistoryRanking) {
-                const agg = getAggregatedHistoryStats();
-                if (agg && agg.dayCount > 0) {
-                    // Build groupStats-like object with total and avg
-                    const groupStats = {};
-                    agg.allGroups.forEach(id => {
-                        groupStats[id] = { outageMinutes: agg.totals[id] || 0, outagePeriods: [] };
-                    });
-                    renderGroupRanking(groupStats, agg.allGroups, agg.dayCount);
-                    renderGroupRankingList(groupStats, agg.allGroups, agg.dayCount);
-                    const isMobile = window.innerWidth <= 600;
-                    const info = isMobile
-                        ? `for ${agg.dayCount}d`
-                        : `${agg.dayCount} day${agg.dayCount > 1 ? 's' : ''} of history`;
-                    document.getElementById('rankingDaysInfo').textContent = info;
-                    document.getElementById('rankingDaysInfo').style.display = '';
-                    document.getElementById('leaderboardDaysInfo').textContent = info;
-                    document.getElementById('leaderboardDaysInfo').style.display = '';
-                }
-            } else {
-                document.getElementById('rankingDaysInfo').style.display = 'none';
-                document.getElementById('leaderboardDaysInfo').style.display = 'none';
-                if (outageData) {
-                    const currentData = document.getElementById('historySelect').value === 'live' ? outageData : null;
-                    if (currentData) {
-                        const { groupStats } = parseOutages(currentData, selectedDay);
-                        const groups = Object.keys(currentData);
-                        renderGroupRanking(groupStats, groups);
-                        renderGroupRankingList(groupStats, groups);
-                    }
-                }
-            }
+            renderView();
         }
 
         function renderGroupRanking(groupStats, allGroups, historyDays) {
@@ -2260,66 +2986,45 @@
             document.querySelector('.container').style.display = 'none';
         }
 
-        function updateSubtitle(data, day) {
-            day = day || selectedDay;
+        function formatDateKey(dateKey, options) {
+            return new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('en-US', {
+                ...options,
+                timeZone: KYIV_TIME_ZONE
+            });
+        }
+
+        function formatLongDate(dateKey) {
+            return formatDateKey(dateKey, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function formatDateTime(iso) {
+            return new Date(iso).toLocaleString('en-US', {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                hour12: false, timeZone: KYIV_TIME_ZONE
+            });
+        }
+
+        function updateSubtitle(view) {
             const subtitle = document.querySelector('.subtitle');
-            const firstGroup = Object.values(data)[0];
+            const dateLabel = formatLongDate(view.date);
+            let todayKey;
+            let tomorrowKey;
 
-            if (viewingSnapshot) {
-                // Snapshot mode
-                const snapTime = new Date(viewingSnapshot.timestamp);
-                const snapLabel = snapTime.toLocaleString('en-US', {
-                    weekday: 'short', month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit', hour12: false
-                });
-                if (firstGroup?.[day]?.date) {
-                    const date = new Date(firstGroup[day].date);
-                    const dateLabel = date.toLocaleDateString('en-US', {
-                        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                    });
-                    subtitle.textContent = `Snapshot: ${dateLabel}`;
-                } else {
-                    subtitle.textContent = `Snapshot`;
-                }
-
-                let lastUpdatedDiv = document.querySelector('.last-updated');
-                if (!lastUpdatedDiv) {
-                    lastUpdatedDiv = document.createElement('div');
-                    lastUpdatedDiv.className = 'last-updated';
-                    document.querySelector('.day-toggle').after(lastUpdatedDiv);
-                }
-                lastUpdatedDiv.textContent = `Snapshot from: ${snapLabel}`;
+            if (view.kind === 'snapshot') {
+                subtitle.textContent = `YASNO snapshot: ${dateLabel}`;
+                const groups = Object.values(view.snapshot.data);
+                todayKey = groups.find(g => g?.today?.date)?.today.date.split('T')[0];
+                tomorrowKey = groups.find(g => g?.tomorrow?.date)?.tomorrow.date.split('T')[0];
             } else {
-                // Live mode
-                const dayLabel = day === 'today' ? 'Today' : 'Tomorrow';
-                if (firstGroup?.[day]?.date) {
-                    const date = new Date(firstGroup[day].date);
-                    subtitle.textContent = `${dayLabel}'s planned outages (${date.toLocaleDateString('en-US', {
-                        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                    })})`;
-                }
-
-                if (firstGroup?.updatedOn) {
-                    const updated = new Date(firstGroup.updatedOn);
-                    let lastUpdatedDiv = document.querySelector('.last-updated');
-                    if (!lastUpdatedDiv) {
-                        lastUpdatedDiv = document.createElement('div');
-                        lastUpdatedDiv.className = 'last-updated';
-                        document.querySelector('.day-toggle').after(lastUpdatedDiv);
-                    }
-                    lastUpdatedDiv.textContent = `Last updated: ${updated.toLocaleString()}`;
-                }
+                const dayLabel = view.day === 'today' ? 'Today' : 'Tomorrow';
+                subtitle.textContent = `${dayLabel}'s planned outages (${dateLabel})`;
+                todayKey = getDayDate('today');
+                tomorrowKey = getDayDate('tomorrow');
             }
 
-            // Populate toggle button dates (always, from live or snapshot data)
-            if (firstGroup?.today?.date) {
-                const todayDate = new Date(firstGroup.today.date);
-                document.getElementById('btnTodayDate').textContent = todayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            }
-            if (firstGroup?.tomorrow?.date) {
-                const tomorrowDate = new Date(firstGroup.tomorrow.date);
-                document.getElementById('btnTomorrowDate').textContent = tomorrowDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            }
+            const shortDate = key => key ? formatDateKey(key, { month: 'short', day: 'numeric' }) : '';
+            document.getElementById('btnTodayDate').textContent = shortDate(todayKey);
+            document.getElementById('btnTomorrowDate').textContent = shortDate(tomorrowKey);
         }
 
         // ---- Address lookup ----
@@ -2332,9 +3037,13 @@
         let selectedStreet = null;
         let selectedBuilding = null;
         let highlightedGroupId = null;
+        let highlightedGroupFullId = null;
         let streetDebounce = null;
         let buildingDebounce = null;
         let activeDropdownIndex = -1;
+        let streetRequestId = 0;
+        let buildingRequestId = 0;
+        let groupRequestId = 0;
 
         const streetInput = document.getElementById('streetInput');
         const buildingInput = document.getElementById('buildingInput');
@@ -2392,9 +3101,14 @@
                 dropdown.classList.add('visible');
                 return;
             }
-            dropdown.innerHTML = items.map((item, i) =>
-                `<div class="address-dropdown-item" data-index="${i}">${item.value}</div>`
-            ).join('');
+            dropdown.innerHTML = '';
+            items.forEach((item, index) => {
+                const element = document.createElement('div');
+                element.className = 'address-dropdown-item';
+                element.dataset.index = String(index);
+                element.textContent = String(item.value ?? '');
+                dropdown.appendChild(element);
+            });
             dropdown.classList.add('visible');
             dropdown.querySelectorAll('.address-dropdown-item').forEach((el, i) => {
                 el.addEventListener('click', () => onSelect(items[i]));
@@ -2423,6 +3137,7 @@
         function clearGroupHighlight() {
             document.querySelectorAll('.highlight-group').forEach(el => el.classList.remove('highlight-group'));
             highlightedGroupId = null;
+            highlightedGroupFullId = null;
             document.getElementById('groupPercentile').innerHTML = '';
         }
 
@@ -2434,10 +3149,9 @@
             const grid = document.getElementById('detailedGrid');
             for (const row of grid.children) {
                 const label = row.children[0];
-                if (label && label.textContent === highlightedGroupId) {
+                if (label?.dataset.group === highlightedGroupId) {
                     row.classList.add('highlight-group');
                     if (scroll) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    break;
                 }
             }
 
@@ -2453,22 +3167,21 @@
             });
 
             // Percentile info
-            updateGroupPercentile(highlightedGroupId);
+            updateGroupPercentile(highlightedGroupFullId);
         }
 
         function updateGroupPercentile(groupId) {
             const el = document.getElementById('groupPercentile');
-            if (!outageData) { el.innerHTML = ''; return; }
+            if (!displayData) { el.innerHTML = ''; return; }
 
-            const fullId = Object.keys(outageData).find(k => k.split('.')[0] === groupId);
-            if (!fullId) { el.innerHTML = ''; return; }
+            if (!groupId || !displayData[groupId]) { el.innerHTML = ''; return; }
 
-            const myMinutes = outageData[fullId]?.[selectedDay]?.slots
+            const myMinutes = displayData[groupId]?.[displayDay]?.slots
                 ?.filter(s => s.type === 'Definite')
                 .reduce((sum, s) => sum + (s.end - s.start), 0) || 0;
 
-            const allDurations = Object.values(outageData).map(g =>
-                g[selectedDay]?.slots?.filter(s => s.type === 'Definite')
+            const allDurations = Object.values(displayData).map(g =>
+                g[displayDay]?.slots?.filter(s => s.type === 'Definite')
                     .reduce((sum, s) => sum + (s.end - s.start), 0) || 0
             );
             const totalGroups = allDurations.length;
@@ -2508,25 +3221,33 @@
         }
 
         function formatGroupSchedule(groupId, day) {
-            if (!outageData || !outageData[groupId]) return '';
-            const dayData = outageData[groupId][day || selectedDay];
-            if (!dayData?.slots || dayData.slots.length === 0) return '';
+            const empty = '<div class="mini-timeline-empty">No schedule for this date</div>';
+            if (!displayData || !displayData[groupId]) return empty;
+            const dayData = displayData[groupId][day || displayDay];
+            if (!dayData) return empty;
+            const slots = dayData.status === 'NoOutages' && !dayData.slots?.length
+                ? [{ start: 0, end: 1440, type: 'NotPlanned' }]
+                : dayData.slots;
+            if (!slots || slots.length === 0) return empty;
 
             const fmt = (m) => `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 
             // Build segments
-            const segments = dayData.slots.map(s => {
+            const segments = slots.map(s => {
                 const pct = ((s.end - s.start) / 1440 * 100).toFixed(2);
                 const isOff = s.type === 'Definite';
+                const isPossible = s.type === 'Possible';
                 const label = (s.end - s.start) >= 90 ? `${fmt(s.start)}–${fmt(s.end)}` : '';
-                return `<div class="mini-timeline-seg ${isOff ? 'off' : 'on'}" style="width:${pct}%" title="${fmt(s.start)}–${fmt(s.end)} ${isOff ? 'OFF' : 'ON'}">${label}</div>`;
+                const typeClass = isOff ? 'off' : isPossible ? 'possible' : 'on';
+                const state = isOff ? 'OFF' : isPossible ? 'POSSIBLE' : 'ON';
+                return `<div class="mini-timeline-seg ${typeClass}" style="width:${pct}%" title="${fmt(s.start)}–${fmt(s.end)} ${state}">${label}</div>`;
             }).join('');
 
             // Now marker (only for today)
             let nowMarker = '';
-            if ((day || selectedDay) === 'today') {
-                const now = new Date();
-                const nowMin = now.getHours() * 60 + now.getMinutes();
+            if (displayIsToday) {
+                const now = kyivParts(new Date());
+                const nowMin = now.hour * 60 + now.minute;
                 const nowPct = (nowMin / 1440 * 100).toFixed(2);
                 nowMarker = `<div class="mini-timeline-now" style="left:${nowPct}%"></div>`;
             }
@@ -2539,12 +3260,18 @@
             }
 
             // Summary text
-            const offSlots = dayData.slots.filter(s => s.type === 'Definite');
+            const offSlots = slots.filter(s => s.type === 'Definite');
             const totalOff = offSlots.reduce((sum, s) => sum + (s.end - s.start), 0);
             const summaryParts = offSlots.map(s => `<span class="off-text">⚡${fmt(s.start)}–${fmt(s.end)}</span>`);
+            const possibleSlots = slots.filter(s => s.type === 'Possible');
+            const possibleSummary = possibleSlots.length
+                ? `<div class="possible-text">Possible, not counted as definite: ${possibleSlots.map(s => `${fmt(s.start)}–${fmt(s.end)}`).join(', ')}</div>`
+                : '';
             const summary = totalOff > 0
                 ? `${summaryParts.join(', ')} <span class="off-text">(${formatDuration(totalOff)} off)</span>`
-                : '<span class="on-text">✅ Power on all day</span>';
+                : possibleSlots.length
+                    ? '<span class="possible-text">No definite outages reported</span>'
+                    : '<span class="on-text">✅ Power on all day</span>';
 
             return `
                 <div style="position:relative;">
@@ -2552,12 +3279,15 @@
                     <div class="mini-timeline">${segments}</div>
                     <div class="mini-timeline-ticks">${ticks}</div>
                 </div>
-                <div class="mini-timeline-summary">${summary}</div>
+                <div class="mini-timeline-summary">${summary}${possibleSummary}</div>
             `;
         }
 
         streetInput.addEventListener('input', () => {
             const q = streetInput.value.trim();
+            streetRequestId++;
+            buildingRequestId++;
+            groupRequestId++;
             selectedStreet = null;
             selectedBuilding = null;
             buildingInput.value = '';
@@ -2574,9 +3304,11 @@
             streetDropdown.innerHTML = '<div class="address-dropdown-loading">Searching...</div>';
             streetDropdown.classList.add('visible');
             streetDebounce = setTimeout(async () => {
+                const requestId = ++streetRequestId;
                 try {
                     const url = `${STREETS_API}?regionId=${REGION_ID}&query=${encodeURIComponent(q)}&dsoId=${DSO_ID}`;
                     const results = await fetchViaProxy(url);
+                    if (requestId !== streetRequestId || q !== streetInput.value.trim()) return;
                     showDropdown(streetDropdown, results, (item) => {
                         selectedStreet = item;
                         streetInput.value = item.value;
@@ -2589,7 +3321,9 @@
                         loadBuildings('');
                     }, 'No streets found');
                 } catch(e) {
-                    streetDropdown.innerHTML = '<div class="address-dropdown-empty">Error loading streets</div>';
+                    if (requestId === streetRequestId && q === streetInput.value.trim()) {
+                        streetDropdown.innerHTML = '<div class="address-dropdown-empty">Error loading streets</div>';
+                    }
                 }
             }, 300);
         });
@@ -2607,11 +3341,15 @@
 
         async function loadBuildings(query) {
             if (!selectedStreet) return;
+            const street = selectedStreet;
+            const requestId = ++buildingRequestId;
             buildingDropdown.innerHTML = '<div class="address-dropdown-loading">Loading...</div>';
             buildingDropdown.classList.add('visible');
             try {
-                const url = `${HOUSES_API}?regionId=${REGION_ID}&streetId=${selectedStreet.id}&query=${encodeURIComponent(query)}&dsoId=${DSO_ID}`;
+                const url = `${HOUSES_API}?regionId=${REGION_ID}&streetId=${street.id}&query=${encodeURIComponent(query)}&dsoId=${DSO_ID}`;
                 const results = await fetchViaProxy(url);
+                if (requestId !== buildingRequestId || selectedStreet !== street ||
+                    query !== buildingInput.value.trim()) return;
                 showDropdown(buildingDropdown, results, (item) => {
                     selectedBuilding = item;
                     buildingInput.value = item.value;
@@ -2619,12 +3357,17 @@
                     lookupGroup();
                 }, 'No buildings found');
             } catch(e) {
-                buildingDropdown.innerHTML = '<div class="address-dropdown-empty">Error loading buildings</div>';
+                if (requestId === buildingRequestId && selectedStreet === street &&
+                    query === buildingInput.value.trim()) {
+                    buildingDropdown.innerHTML = '<div class="address-dropdown-empty">Error loading buildings</div>';
+                }
             }
         }
 
         buildingInput.addEventListener('input', () => {
             const q = buildingInput.value.trim();
+            buildingRequestId++;
+            groupRequestId++;
             selectedBuilding = null;
             groupResult.classList.remove('visible');
             clearGroupHighlight();
@@ -2649,12 +3392,25 @@
             else if (e.key === 'Escape') { hideDropdown(buildingDropdown); }
         });
 
+        // Same ".1" shortening as the charts; placeholder views use N.1 IDs as well.
+        function formatSavedGroupId(groupId) {
+            const ids = displayData ? Object.keys(displayData) : [groupId];
+            return formatGroupId(groupId, ids.length ? ids : [groupId]);
+        }
+
+        function setGroupNumber(groupId) {
+            const el = document.getElementById('groupNumber');
+            el.dataset.groupId = groupId;
+            el.textContent = `Group ${formatSavedGroupId(groupId)}`;
+        }
+
         function showSavedGroup(saved, scroll) {
             const groupId = `${saved.group}.${saved.subgroup}`;
             highlightedGroupId = String(saved.group);
-            document.getElementById('groupNumber').textContent = `Group ${saved.group}.${saved.subgroup}`;
+            highlightedGroupFullId = groupId;
+            setGroupNumber(groupId);
             document.getElementById('groupLabel').textContent = saved.label;
-            document.getElementById('groupSchedule').innerHTML = formatGroupSchedule(groupId, selectedDay);
+            document.getElementById('groupSchedule').innerHTML = formatGroupSchedule(groupId, displayDay);
             groupResult.classList.add('visible');
             applyGroupHighlight(scroll);
             if (typeof updateShowSavedBtn === 'function') updateShowSavedBtn();
@@ -2696,7 +3452,7 @@
         function restoreSavedGroup() {
             try {
                 const saved = JSON.parse(localStorage.getItem('savedGroup'));
-                if (saved && outageData) {
+                if (saved && dataLoaded) {
                     localStorage.removeItem('groupCardHidden');
                     showSavedGroup(saved);
                     updateShowSavedBtn();
@@ -2710,17 +3466,25 @@
 
         async function lookupGroup() {
             if (!selectedStreet || !selectedBuilding) return;
+            const street = selectedStreet;
+            const building = selectedBuilding;
+            const requestId = ++groupRequestId;
             try {
-                const url = `${GROUP_API}?regionId=${REGION_ID}&streetId=${selectedStreet.id}&houseId=${selectedBuilding.id}&dsoId=${DSO_ID}`;
+                const url = `${GROUP_API}?regionId=${REGION_ID}&streetId=${street.id}&houseId=${building.id}&dsoId=${DSO_ID}`;
                 const data = await fetchViaProxy(url);
+                if (requestId !== groupRequestId || selectedStreet !== street ||
+                    selectedBuilding !== building) return;
                 const saved = {
                     group: data.group,
                     subgroup: data.subgroup,
-                    label: `${selectedStreet.value}, ${selectedBuilding.value}`
+                    label: `${street.value}, ${building.value}`
                 };
                 saveGroupToStorage(saved);
                 showSavedGroup(saved, true);
             } catch(e) {
+                if (requestId !== groupRequestId || selectedStreet !== street ||
+                    selectedBuilding !== building) return;
+                delete document.getElementById('groupNumber').dataset.groupId;
                 document.getElementById('groupNumber').textContent = 'Error';
                 document.getElementById('groupLabel').textContent = 'Could not determine group';
                 document.getElementById('groupSchedule').innerHTML = '';
@@ -2736,61 +3500,347 @@
             }
         });
 
-        function updateStatusBanner(data, day) {
-            const banner = document.getElementById('statusBanner');
-            // Collect all unique statuses for the selected day
-            const statuses = new Set(Object.values(data).map(g => g[day]?.status).filter(Boolean));
+        const SOURCE_LABELS = {
+            YASNO: 'YASNO',
+            DTEK: 'DTEK'
+        };
 
-            if (statuses.has('EmergencyShutdowns')) {
-                banner.className = 'status-banner emergency';
-                banner.innerHTML = `
-                    <span class="banner-icon">⚠️</span>
-                    <div>
-                        <strong>Emergency shutdowns are in effect.</strong>
-                        Scheduled outage data is unavailable. Check <a href="https://yasno.com.ua" target="_blank">yasno.com.ua</a> for updates.
-                    </div>`;
-                banner.style.display = 'flex';
-            } else if (statuses.size === 1 && statuses.has('WaitingForSchedule')) {
-                banner.className = 'status-banner waiting';
-                banner.innerHTML = `
-                    <span class="banner-icon">🕐</span>
-                    <div>
-                        <strong>Schedule not yet available.</strong>
-                        The outage schedule for this day hasn't been published yet. It usually appears a few hours before.
-                    </div>`;
-                banner.style.display = 'flex';
-            } else if (statuses.size === 1 && statuses.has('NoOutages')) {
-                banner.className = 'status-banner no-outages';
-                banner.innerHTML = `
-                    <span class="banner-icon">🎉</span>
-                    <div>
-                        <strong>No outages scheduled!</strong>
-                        All groups have power for the entire day. Enjoy!
-                    </div>`;
-                banner.style.display = 'flex';
+        function escapeHtml(text) {
+            const el = document.createElement('span');
+            el.textContent = String(text);
+            return el.innerHTML;
+        }
+
+        function sourceBadge(text, cls) {
+            const badge = document.createElement('span');
+            badge.className = `source-badge ${cls}`;
+            badge.textContent = text;
+            return badge;
+        }
+
+        function appendText(parent, text, className) {
+            const el = document.createElement(className ? 'div' : 'span');
+            if (className) el.className = className;
+            el.textContent = text;
+            parent.appendChild(el);
+            return el;
+        }
+
+        function unavailableMessage(view) {
+            if (view.kind === 'snapshot') {
+                return 'Saved while YASNO had no schedule, so there is nothing to chart.';
+            }
+            const reason = {
+                yasno: 'YASNO has no schedule for this date.',
+                dtek: 'DTEK has no schedule for this date.',
+                auto: 'Neither YASNO nor DTEK has a schedule for this date.'
+            }[sourceMode];
+            return reason;
+        }
+
+        function describeYasno(view) {
+            if (!outageData) return `unreachable (${yasnoError || 'all proxies failed'})`;
+            const statuses = getDayStatuses(outageData, view.day);
+            let text;
+            if (statuses.has('EmergencyShutdowns')) text = 'emergency shutdowns, no schedule';
+            else if (statuses.has('WaitingForSchedule')) text = 'waiting for schedule';
+            else if (statuses.size === 0) text = 'no data for this day';
+            else text = view.yasno?.live ? `published ${formatDateTime(view.yasno.timestamp)}` : 'schedule available';
+            if (view.yasno && !view.yasno.live) text += ` · saved copy from ${formatDateTime(view.yasno.timestamp)}`;
+            if (yasnoError) text += ` · refresh failed (${yasnoError})`;
+            return text;
+        }
+
+        function describeDtek(view) {
+            let text;
+            if (dtekState.status === 'pending') text = 'checking…';
+            else if (dtekState.status === 'failed') text = `unreachable (${dtekState.error})`;
+            else if (view.dtek?.live) text = `published ${formatDateTime(view.dtek.timestamp)}`;
+            else text = 'no schedule for this date';
+            if (view.dtek && !view.dtek.live) text += ` · saved copy from ${formatDateTime(view.dtek.timestamp)}`;
+            const coverage = view.dtek?.coverage;
+            if (coverage && coverage.missingGroupCount > 0) {
+                text += ` · partial coverage: ${coverage.groupCount}/${coverage.expectedGroupCount} groups`;
+            }
+            if (coverage?.invalidGroupCount > 0) {
+                text += ` · ${coverage.invalidGroupCount} invalid group records omitted`;
+            }
+            return text;
+        }
+
+        // The panel's text wraps differently per view, so it never shrinks below the tallest height seen at this width.
+        let statusPanelMinHeight = 0;
+        let statusPanelWidth = 0;
+        function lockStatusPanelHeight(panel) {
+            panel.style.minHeight = '';
+            const width = panel.offsetWidth;
+            if (!width) return;
+            if (width !== statusPanelWidth) {
+                statusPanelWidth = width;
+                statusPanelMinHeight = 0;
+            }
+            // An expanded DTEK notice is a temporary, user-requested height; don't remember it.
+            if (!panel.querySelector('.status-notice.expanded')) {
+                statusPanelMinHeight = Math.max(statusPanelMinHeight, panel.offsetHeight);
+            }
+            panel.style.minHeight = `${statusPanelMinHeight}px`;
+        }
+
+        let dtekNoticeExpanded = false;
+        function renderDtekNotice(attention, isSnapshot) {
+            const row = document.getElementById('dtekNotice');
+            const text = document.getElementById('dtekNoticeText');
+            const toggle = document.getElementById('dtekNoticeToggle');
+            text.innerHTML = '';
+            const label = document.createElement('strong');
+            label.textContent = 'DTEK notice: ';
+            text.appendChild(label);
+            if (attention) {
+                appendText(text, attention).className = 'attention-text';
+            } else if (isSnapshot) {
+                appendText(text, 'shown for live data only.');
+            } else if (dtekState.status === 'pending') {
+                appendText(text, 'checking…');
+            } else if (dtekState.status === 'failed') {
+                appendText(text, 'unavailable (DTEK unreachable).');
             } else {
-                banner.style.display = 'none';
+                appendText(text, 'none.');
+            }
+            row.classList.toggle('has-notice', !!attention);
+            row.classList.toggle('expanded', !!attention && dtekNoticeExpanded);
+            toggle.hidden = true;
+            row.hidden = !attention && !isSnapshot && dtekState.status === 'ok';
+            if (!attention) return;
+            // Offer the toggle only when the clamped text is cut off (or already expanded).
+            row.classList.remove('expanded');
+            const clipped = text.scrollHeight > text.clientHeight + 1;
+            row.classList.toggle('expanded', dtekNoticeExpanded);
+            toggle.hidden = !clipped && !dtekNoticeExpanded;
+            toggle.textContent = dtekNoticeExpanded ? 'Less' : 'More';
+        }
+
+        document.getElementById('dtekNoticeToggle').addEventListener('click', () => {
+            dtekNoticeExpanded = !dtekNoticeExpanded;
+            renderView();
+        });
+
+        // Fills the fixed rows of the status panel: head, source, notes, source states, comparison.
+        function updateStatusPanel(view) {
+            document.querySelectorAll('.source-mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sourceMode === sourceMode);
+            });
+            const panel = document.getElementById('statusPanel');
+            const head = document.getElementById('statusHead');
+            const info = document.getElementById('sourceInfo');
+            const notes = document.getElementById('statusNotes');
+            const states = document.getElementById('sourceStates');
+            const compare = document.getElementById('sourceCompare');
+            [head, info, notes, states, compare].forEach(el => { el.innerHTML = ''; });
+            compare.className = 'source-compare';
+
+            const { statuses, chosen } = view;
+            const isSnapshot = view.kind === 'snapshot';
+            const offline = !isSnapshot && !outageData;
+            let cls = 'ok';
+            let icon = '✅';
+            let headline = 'Planned outage schedule';
+
+            if (isSnapshot) {
+                cls = 'snapshot';
+                icon = '📜';
+                headline = 'Viewing a saved YASNO snapshot';
+            } else if (offline) {
+                cls = 'offline';
+                icon = '📡';
+                headline = `YASNO could not be reached. ${(yasnoError || 'All CORS proxies failed').replace(/\.$/, '')}.`;
+            } else if (!view.displayed) {
+                cls = 'emergency';
+                icon = '⚠️';
+                headline = 'No schedule to show';
+            } else if (statuses.size === 1 && statuses.has('NoOutages') && chosen?.source === 'YASNO') {
+                cls = 'no-outages';
+                icon = '🎉';
+                headline = 'No outages scheduled — all groups have power all day';
+            }
+
+            // YASNO's own state overrides the headline, even when a DTEK schedule is shown.
+            const snapshotStatuses = isSnapshot ? statuses : null;
+            const yasnoStatuses = snapshotStatuses || (outageData ? statuses : new Set());
+            if (yasnoStatuses.has('EmergencyShutdowns')) {
+                cls = 'emergency';
+                icon = '⚠️';
+                headline = 'YASNO reports emergency shutdowns · <a href="https://yasno.com.ua" target="_blank" rel="noopener noreferrer">yasno.com.ua</a>';
+            } else if (yasnoStatuses.has('WaitingForSchedule')) {
+                cls = 'waiting';
+                icon = '🕐';
+                headline = "YASNO hasn't published this day's schedule yet";
+            } else if (isSnapshot && statuses.size === 1 && statuses.has('NoOutages')) {
+                cls = 'no-outages';
+                icon = '🎉';
+                headline = 'No outages were scheduled in this snapshot';
+            }
+
+            panel.className = `status-panel ${cls}`;
+            const iconEl = appendText(head, icon);
+            iconEl.className = 'status-icon';
+            const textEl = document.createElement('strong');
+            if (headline.includes('<a ')) textEl.innerHTML = headline;
+            else textEl.textContent = headline;
+            head.appendChild(textEl);
+
+            let floatingText;
+            let floatingClass;
+            let floatingTitle;
+            appendText(info, 'Source: ');
+            if (isSnapshot) {
+                info.appendChild(sourceBadge('YASNO snapshot', 'snapshot'));
+                appendText(info, ` saved ${formatDateTime(view.snapshot.timestamp)}`);
+                floatingText = 'YASNO snapshot';
+                floatingClass = 'snapshot';
+                floatingTitle = `YASNO snapshot saved ${formatDateTime(view.snapshot.timestamp)}`;
+            } else if (chosen) {
+                info.appendChild(sourceBadge(chosen.source, chosen.source.toLowerCase()));
+                appendText(info, ` · published ${formatDateTime(chosen.timestamp)}`);
+                if (!chosen.live) appendText(info, ' (saved copy)');
+                if (sourceMode === 'auto') appendText(info, ' · newest of both sources');
+                floatingText = chosen.source;
+                floatingClass = chosen.source.toLowerCase();
+                floatingTitle = `${SOURCE_LABELS[chosen.source]}, published ${formatDateTime(chosen.timestamp)}${chosen.live ? '' : ' (saved copy)'}`;
+            } else {
+                info.appendChild(sourceBadge('No schedule', 'none'));
+                appendText(info, ` from ${sourceMode === 'auto' ? 'either source' : SOURCE_LABELS[sourceMode.toUpperCase()]}`);
+                floatingText = 'None';
+                floatingClass = 'none';
+                floatingTitle = 'No schedule from the selected source for this date';
+            }
+
+            const note = document.createElement('p');
+            if (!view.displayed) note.textContent = unavailableMessage(view);
+            else if (cls === 'emergency') note.textContent = 'This is a plan; emergency shutdowns may override it.';
+            else note.textContent = 'This is a plan, not actual power status.';
+            notes.appendChild(note);
+            renderDtekNotice(isSnapshot ? null : dtekState.attention, isSnapshot);
+
+            if (isSnapshot) {
+                appendText(states, 'History snapshots store YASNO data only.');
+                appendText(compare, 'Choose "Latest (live)" to compare YASNO and DTEK.');
+            } else {
+                appendText(states, `YASNO: ${describeYasno(view)}`);
+                const dtekNote = appendText(states, `DTEK: ${describeDtek(view)}`);
+                if (view.dtek?.coverage &&
+                    (view.dtek.coverage.missingGroupCount > 0 || view.dtek.coverage.invalidGroupCount > 0)) {
+                    dtekNote.className = 'warn';
+                }
+                if (dtekState.status === 'ok' && !dtekState.scrapeOk) {
+                    dtekNote.className = 'warn';
+                    dtekNote.textContent += ` · last update check failed${dtekState.scrapeAt ? ` (${formatDateTime(dtekState.scrapeAt)})` : ''}, so it may be out of date`;
+                }
+
+                const other = chosen?.source === 'DTEK' ? view.yasno : view.dtek;
+                if (view.yasno && view.dtek) {
+                    const { differing, total } = compareSchedules(view.yasno, view.dtek);
+                    if (differing > 0) {
+                        compare.classList.add('differs');
+                        appendText(compare, `⚠️ YASNO and DTEK schedules differ for ${differing} of ${total} groups.`);
+                        if (chosen && other) addSourceSwitch(compare, other.source);
+                    } else {
+                        compare.classList.add('matches');
+                        appendText(compare, '✓ YASNO and DTEK schedules match.');
+                    }
+                } else if (view.yasno || view.dtek) {
+                    const available = view.yasno || view.dtek;
+                    appendText(compare, `Only ${available.source} has a schedule for this date.`);
+                    if (!chosen) {
+                        compare.classList.add('differs');
+                        addSourceSwitch(compare, available.source);
+                    }
+                } else if (dtekState.status === 'pending') {
+                    appendText(compare, 'Checking DTEK…');
+                } else {
+                    appendText(compare, 'Neither source has a schedule for this date.');
+                }
+            }
+
+            lockStatusPanelHeight(panel);
+
+            const floating = document.getElementById('floatingSource');
+            if (floating) {
+                floating.textContent = floatingText;
+                floating.className = `source-badge ${floatingClass}`;
+                floating.title = floatingTitle;
             }
         }
 
-        function renderAll(data, day) {
-            const scrollY = window.scrollY;
-            clearAllContainers();
-            updateStatusBanner(data, day);
-            const { hourlyOutages, groups, groupHourData, groupStats } = parseOutages(data, day);
-            updateSubtitle(data, day);
-            renderStats(hourlyOutages, groups.length, groupStats, groups);
-            if (showHistoryRanking) {
-                // Re-trigger history aggregation to keep it in sync
-                const agg = getAggregatedHistoryStats();
-                if (agg && agg.dayCount > 0) {
-                    const histStats = {};
-                    agg.allGroups.forEach(id => {
-                        histStats[id] = { outageMinutes: agg.totals[id] || 0, outagePeriods: [] };
-                    });
-                    renderGroupRanking(histStats, agg.allGroups, agg.dayCount);
-                    renderGroupRankingList(histStats, agg.allGroups, agg.dayCount);
+        function addSourceSwitch(container, source) {
+            const button = document.createElement('button');
+            button.textContent = `View ${source}`;
+            button.addEventListener('click', () => setSourceMode(source.toLowerCase()));
+            container.appendChild(button);
+        }
+
+        function setSourceMode(mode) {
+            sourceMode = mode;
+            try {
+                localStorage.setItem(SOURCE_MODE_KEY, mode);
+            } catch {}
+            renderView();
+        }
+
+        document.querySelectorAll('.source-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.sourceMode !== sourceMode) setSourceMode(btn.dataset.sourceMode);
+            });
+        });
+
+        function refreshGroupCard() {
+            if (highlightedGroupId) {
+                applyGroupHighlight();
+            }
+            if (groupResult.classList.contains('visible')) {
+                const groupId = document.getElementById('groupNumber').dataset.groupId;
+                if (groupId) {
+                    setGroupNumber(groupId);
+                    document.getElementById('groupSchedule').innerHTML = formatGroupSchedule(groupId, displayDay);
                 }
+            }
+        }
+
+        // `data` is null when the view has no chartable schedule.
+        function renderAll(data, day, view) {
+            const scrollY = window.scrollY;
+            displayData = data;
+            displayDay = day;
+            displayIsToday = view.date === kyivTodayKey();
+            lastRenderArgs = [data, day, view];
+            view.displayed = !!data;
+            clearAllContainers();
+            updateStatusPanel(view);
+            updateSubtitle(view);
+
+            // Without a schedule, render empty charts under a placeholder so the page keeps its shape.
+            const chartData = data || placeholderData(view);
+            const agg = showHistoryRanking ? getAggregatedHistoryStats() : null;
+            const container = document.querySelector('.container');
+            container.classList.toggle('no-schedule', !data);
+            container.classList.toggle('history-ranking', !!(agg && agg.dayCount > 0));
+
+            const { hourlyOutages, groups, groupHourData, groupStats } = parseOutages(chartData, day);
+            renderStats(hourlyOutages, groups.length, groupStats, groups);
+            const daysInfo = agg && agg.dayCount > 0
+                ? (window.innerWidth <= 600 ? `for ${agg.dayCount}d` : `${agg.dayCount} day${agg.dayCount > 1 ? 's' : ''} of history`)
+                : '';
+            ['rankingDaysInfo', 'leaderboardDaysInfo'].forEach(id => {
+                const el = document.getElementById(id);
+                el.textContent = daysInfo;
+                el.style.display = daysInfo ? '' : 'none';
+            });
+            if (daysInfo) {
+                const histStats = {};
+                agg.allGroups.forEach(id => {
+                    histStats[id] = { outageMinutes: agg.totals[id] || 0, outagePeriods: [] };
+                });
+                renderGroupRanking(histStats, agg.allGroups, agg.dayCount);
+                renderGroupRankingList(histStats, agg.allGroups, agg.dayCount);
             } else {
                 renderGroupRanking(groupStats, groups);
                 renderGroupRankingList(groupStats, groups);
@@ -2800,111 +3850,212 @@
             renderPowerStatusChart(hourlyOutages, groups.length);
             renderDetailedGrid(groupHourData, groups);
             // Re-apply group highlight & schedule after re-render
-            if (highlightedGroupId) {
-                applyGroupHighlight();
-            }
-            if (groupResult.classList.contains('visible')) {
-                const gText = document.getElementById('groupNumber').textContent.replace('Group ', '');
-                if (gText && gText !== 'Error') {
-                    document.getElementById('groupSchedule').innerHTML = formatGroupSchedule(gText, day);
-                }
-            }
+            refreshGroupCard();
             window.scrollTo(0, scrollY);
+        }
+
+        function placeholderData(view) {
+            const source = view.snapshot?.data || view.yasno?.data || view.dtek?.data || outageData;
+            const ids = source ? Object.keys(source) : Array.from({ length: 60 }, (_, i) => `${i + 1}.1`);
+            return Object.fromEntries(ids.map(id => [id, {}]));
+        }
+
+        function getLiveView(day = selectedDay) {
+            const { yasno, dtek, chosen } = resolveSchedule(day);
+            return {
+                kind: 'live',
+                day,
+                date: getDayDate(day),
+                statuses: outageData ? getDayStatuses(outageData, day) : new Set(),
+                yasno,
+                dtek,
+                chosen
+            };
+        }
+
+        function renderCurrentData() {
+            if (!dataLoaded) return;
+            const view = getLiveView();
+            renderAll(view.chosen?.data || null, 'today', view);
+        }
+
+        function renderSnapshot(snapshot) {
+            const view = {
+                kind: 'snapshot',
+                snapshot,
+                date: getDateFromData(snapshot.data),
+                statuses: getDayStatuses(snapshot.data, 'today')
+            };
+            renderAll(hasUnavailableSchedule(snapshot.data, 'today') ? null : snapshot.data, 'today', view);
+        }
+
+        // Every re-render goes through here so a selected snapshot is never replaced by live data.
+        function renderView() {
+            if (!dataLoaded) return;
+            if (viewingSnapshot) renderSnapshot(viewingSnapshot);
+            else renderCurrentData();
+        }
+
+        function hasAnySchedule() {
+            return ['today', 'tomorrow'].some(day => {
+                const { yasno, dtek } = resolveSchedule(day);
+                return yasno || dtek;
+            });
+        }
+
+        function hasAnySnapshot() {
+            return Object.values(getHistory()).some(entry => entry.snapshots?.length > 0);
         }
 
         // Day toggle handling
         document.querySelectorAll('.day-toggle-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                if (btn.dataset.day === selectedDay) return;
+                if (btn.dataset.day === selectedDay || viewingSnapshot) return;
                 selectedDay = btn.dataset.day;
                 document.querySelectorAll('.day-toggle-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                // Switch back to live data when changing day
-                setSnapshotMode(null);
-                document.getElementById('historySelect').value = 'live';
-                syncFloatingHistory();
-                if (outageData) {
-                    renderAll(outageData, selectedDay);
-                }
+                renderView();
             });
         });
 
-        async function fetchData() {
-            showLoading();
-            
-            let lastError = null;
-            
-            // Try each CORS proxy in order until one works
-            for (const proxy of CORS_PROXIES) {
-                try {
-                    console.log(`Trying ${proxy.name}...`);
-                    outageData = await fetchFromProxy(proxy, API_URL);
-                    
-                    if (!outageData || Object.keys(outageData).length === 0) {
-                        throw new Error('No outage data received');
-                    }
-                    
-                    console.log(`Success with ${proxy.name}`);
-                    hideLoading();
-                    storeSnapshot(outageData);
-                    // Reset history selector to live when fresh data arrives
-                    setSnapshotMode(null);
-                    document.getElementById('historySelect').value = 'live';
-                    syncFloatingHistory();
-                    renderAll(outageData, selectedDay);
+        document.getElementById('controlRefresh').addEventListener('click', () => {
+            selectHistory('live', { render: false });
+            fetchData();
+        });
 
-                    // Restore saved group from localStorage
-                    try {
-                        const saved = JSON.parse(localStorage.getItem('savedGroup'));
-                        if (saved && !localStorage.getItem('groupCardHidden')) {
-                            showSavedGroup(saved);
-                        }
-                        updateShowSavedBtn();
-                    } catch(e) {}
+        function ensureFloatingToolbar() {
+            if (document.querySelector('.floating-toolbar')) return;
+            const toolbar = document.createElement('div');
+            toolbar.className = 'floating-toolbar';
+            toolbar.id = 'floatingToolbar';
 
-                    // Add floating toolbar if not exists
-                    if (!document.querySelector('.floating-toolbar')) {
-                        const toolbar = document.createElement('div');
-                        toolbar.className = 'floating-toolbar';
-                        toolbar.id = 'floatingToolbar';
-
-                        const sel = document.createElement('select');
-                        sel.id = 'floatingHistorySelect';
-                        sel.innerHTML = '<option value="live">Latest (live)</option>';
-                        sel.addEventListener('change', (e) => {
-                            // Sync with main selector
-                            document.getElementById('historySelect').value = e.target.value;
-                            document.getElementById('historySelect').dispatchEvent(new Event('change'));
-                        });
-                        toolbar.appendChild(sel);
-
-                        const refreshBtn = document.createElement('button');
-                        refreshBtn.innerHTML = '🔄';
-                        refreshBtn.title = 'Refresh';
-                        refreshBtn.onclick = fetchData;
-                        toolbar.appendChild(refreshBtn);
-
-                        document.body.appendChild(toolbar);
-                        syncFloatingHistory();
-                    }
-                    
-                    return; // Success - exit the function
-                    
-                } catch (error) {
-                    console.warn(`${proxy.name} failed:`, error.message);
-                    lastError = error;
-                    // Continue to next proxy
+            const badge = sourceBadge('', 'none');
+            badge.id = 'floatingSource';
+            badge.setAttribute('role', 'button');
+            badge.tabIndex = 0;
+            const showSourceBar = () => document.getElementById('statusPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            badge.addEventListener('click', showSourceBar);
+            badge.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    showSourceBar();
                 }
-            }
-            
-            // All proxies failed
-            console.error('All CORS proxies failed');
-            showError(lastError?.message || 'All CORS proxies failed. Please try again later.');
+            });
+            toolbar.appendChild(badge);
+
+            const makeStep = (step, label, title) => {
+                const btn = document.createElement('button');
+                btn.className = 'history-nav';
+                btn.dataset.historyStep = step;
+                btn.textContent = label;
+                btn.title = title;
+                btn.setAttribute('aria-label', title);
+                btn.addEventListener('click', () => stepHistory(step));
+                return btn;
+            };
+
+            const sel = document.createElement('select');
+            sel.id = 'floatingHistorySelect';
+            sel.setAttribute('aria-label', 'History snapshot');
+            sel.addEventListener('change', (e) => selectHistory(e.target.value));
+
+            toolbar.appendChild(makeStep(1, '◀', 'Older snapshot'));
+            toolbar.appendChild(sel);
+            toolbar.appendChild(makeStep(-1, '▶', 'Newer snapshot'));
+
+            const refreshBtn = document.createElement('button');
+            refreshBtn.innerHTML = '🔄';
+            refreshBtn.title = 'Refresh and return to the latest data';
+            refreshBtn.onclick = () => {
+                selectHistory('live', { render: false });
+                fetchData();
+            };
+            toolbar.appendChild(refreshBtn);
+
+            document.body.appendChild(toolbar);
+            syncFloatingHistory();
         }
 
-        // Initialize - render history selector and fetch data
+        function showDashboard() {
+            hideLoading();
+            dataLoaded = true;
+            ensureFloatingToolbar();
+            renderView();
+
+            // Restore saved group from localStorage
+            try {
+                const saved = JSON.parse(localStorage.getItem('savedGroup'));
+                if (saved && !localStorage.getItem('groupCardHidden')) {
+                    showSavedGroup(saved);
+                }
+                updateShowSavedBtn();
+            } catch(e) {}
+        }
+
+        let dataFetchInProgress = false;
+        async function fetchData({ background = false } = {}) {
+            if (dataFetchInProgress) return;
+            dataFetchInProgress = true;
+            if (!background) showLoading();
+            // Fetched in parallel; also the fallback when YASNO can't be reached.
+            const dtekUpdate = fetchDtekSchedules();
+            if (!dataLoaded && hasAnySnapshot()) showDashboard();
+            dtekUpdate.then(() => {
+                if (!hasAnySchedule() || viewingSnapshot) return;
+                showDashboard();
+            });
+            
+            let lastError = null;
+            try {
+                // Try each CORS proxy in order until one works
+                for (const proxy of CORS_PROXIES) {
+                    try {
+                        console.log(`Trying ${proxy.name}...`);
+                        const data = await fetchFromProxy(proxy, API_URL);
+
+                        if (!data || Object.keys(data).length === 0) {
+                            throw new Error('No outage data received');
+                        }
+
+                        console.log(`Success with ${proxy.name}`);
+                        outageData = data;
+                        yasnoError = null;
+                        storeLastUsableSchedules(outageData);
+                        storeSnapshot(outageData);
+                        showDashboard();
+                        return;
+
+                    } catch (error) {
+                        console.warn(`${proxy.name} failed:`, error.message);
+                        lastError = error;
+                    }
+                }
+
+                console.error('All CORS proxies failed');
+                yasnoError = lastError?.message || 'All CORS proxies failed';
+                if (!background) outageData = null;
+                await dtekUpdate;
+                if (hasAnySchedule() || viewingSnapshot || hasAnySnapshot()) {
+                    if (!background) showDashboard();
+                    else if (!viewingSnapshot) renderView();
+                    return;
+                }
+                if (!background) showError(`${yasnoError}. DTEK and saved schedules had nothing to show either.`);
+            } finally {
+                dataFetchInProgress = false;
+            }
+        }
+
+        // Initialize - render history selector, restore the snapshot viewed in this tab, and fetch data
         renderHistorySelector();
+        try {
+            const savedSelection = sessionStorage.getItem(HISTORY_SELECTION_KEY);
+            if (savedSelection) selectHistory(savedSelection, { render: false });
+        } catch {}
         fetchData();
+        setInterval(() => {
+            if (!document.hidden) fetchData({ background: true });
+        }, AUTO_REFRESH_INTERVAL_MS);
         
         // Detailed grid scroll shadows
         const gridScroll = document.getElementById('detailedGridScroll');
@@ -2925,8 +4076,8 @@
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                if (outageData) {
-                    renderAll(outageData, selectedDay);
+                if (lastRenderArgs) {
+                    renderAll(...lastRenderArgs);
                 }
             }, 250);
         });

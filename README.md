@@ -1,6 +1,6 @@
 # Kyiv Power Outage Heatmap
 
-A web dashboard that visualizes Yasno scheduled power outages across Kyiv. It fetches live data from the Yasno API, presents it through multiple interactive visualizations, and keeps a local history so you can track how schedules change over time.
+A web dashboard that visualizes scheduled power outages across Kyiv. It fetches live data from the Yasno API and the DTEK-KEM schedule (via an unofficial mirror), presents it through multiple interactive visualizations, and keeps a local history so you can track how schedules change over time.
 
 ## Dashboard Overview
 
@@ -68,11 +68,24 @@ A compact chip-based view of the same ranking data, showing each group's outage 
 
 ## History & Snapshots
 
-Each time the page loads fresh data, a snapshot is automatically stored in the browser's local storage (up to 4 snapshots per day, 30 days max). A history selector in the toolbar lets you browse past snapshots to see how the schedule looked at different times. The "Overall" mode in ranking sections aggregates outage minutes across all stored days.
+Each time fresh YASNO data is loaded (including the five-minute background refresh), a snapshot is automatically stored in the browser's local storage (up to 4 snapshots per day, 30 days max). A history selector in the control bar lets you browse past snapshots to see how the schedule looked at different times; the ◀/▶ buttons beside it (also in the floating toolbar on mobile) step to older or newer snapshots. On desktop the control bar (day, history, source, refresh) stays pinned to the top of the page while you scroll. A selected snapshot stays on screen until you choose "Latest (live)" or press refresh, and is restored if the browser reloads the tab. Background refresh never replaces a selected snapshot. Snapshots store Yasno data only. The "Overall" mode in ranking sections aggregates outage minutes only across days with a usable schedule; emergency and waiting-for-schedule days are excluded, while no-outage days count as zero.
+
+The latest usable schedule for each date is also retained per source, separately from snapshot history. If Yasno reports an emergency shutdown, has not published a schedule, or cannot be reached, the dashboard keeps showing the newest published plan for that date with a clear warning; if no plan is available, it shows a "No schedule for this date" placeholder in each section instead of presenting missing data as a zero-outage day. Sections keep the same size in every state, so switching days, sources, or snapshots doesn't shift the page.
+
+## Schedule Sources
+
+The **Source** selector chooses which schedule is charted, and the choice is remembered:
+
+- **Auto** (default) — whichever of Yasno and DTEK published the newer schedule for the selected date.
+- **Yasno** / **DTEK** — always that source, with a notice when it has no schedule for the date.
+
+A status panel below the controls is always visible and shows which source is on screen (labelled "YASNO snapshot" when browsing history), when it was published, whether it is a saved copy, and the current state of each source. When both sources have a schedule for the same date, it reports whether they match or how many groups differ (only definite outages are compared), with a button to view the other one. The source badge in the floating toolbar shows the same at a glance. DTEK's own notices, such as emergency announcements during which schedules do not apply, are shown in the same panel, trimmed to two lines with a "More" button so a long notice doesn't push the rest of the page down. Partial DTEK data is labelled with its group coverage. Possible outage periods are shown separately and are not counted as definite outages.
 
 ## Data Source
 
-Schedule data is fetched live from the [Yasno API](https://yasno.com.ua) via CORS proxies (with a fallback chain). The dashboard also handles special states like emergency shutdowns and no-outage days with dedicated status banners.
+Schedule data is fetched live from the [Yasno API](https://yasno.com.ua) via CORS proxies (with a fallback chain). The dashboard also handles special states like emergency shutdowns and no-outage days in the status panel. If every proxy fails, it shows DTEK or saved schedules instead of an error page when any are available.
+
+As a second source, the dashboard reads the DTEK-KEM schedule from [`uapowerguardkit/outage-data-ua`](https://github.com/uapowerguardkit/outage-data-ua), an unofficial mirror that publishes DTEK's page data as JSON (fetched directly, no proxy needed). DTEK's hourly codes are converted to the dashboard's slots; "possible outage" hours are not counted as outages. The mirror is provided as-is and may lag behind DTEK; the dashboard flags when the mirror's own last check of DTEK failed; see its [disclaimer](https://github.com/uapowerguardkit/outage-data-ua/blob/main/DISCLAIMER.md).
 
 ## Usage
 
