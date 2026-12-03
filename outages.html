@@ -742,14 +742,17 @@
             display: block;
         }
         .group-result-header {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(70px, 1fr) auto minmax(70px, 1fr);
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            column-gap: 0;
+            row-gap: 8px;
         }
         .group-result-actions {
             display: flex;
-            flex-shrink: 0;
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
             gap: 6px;
         }
         .group-action-btn {
@@ -791,24 +794,27 @@
             color: #aaa;
         }
         .group-result .group-number {
+            grid-column: 2;
+            grid-row: 1;
             font-size: 1.6em;
             font-weight: bold;
             color: #e94560;
             min-width: 0;
-            text-align: left;
+            text-align: center;
+            white-space: nowrap;
         }
         .group-result .group-label {
             font-size: 12px;
             color: #888;
             margin-top: 6px;
             line-height: 1.4;
-            text-align: left;
+            text-align: center;
             overflow-wrap: anywhere;
         }
         .group-result .group-schedule {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: 38px minmax(0, 1fr);
+            grid-template-rows: minmax(38px, 1fr) minmax(0, auto);
             gap: 8px;
             height: 104px;
             margin-top: 12px;
@@ -823,6 +829,10 @@
             border-radius: 6px;
             color: #94a3b8;
             font-size: 12px;
+        }
+        .mini-timeline-container {
+            position: relative;
+            align-self: center;
         }
         .mini-timeline {
             position: relative;
@@ -907,7 +917,7 @@
             font-size: 12px;
             line-height: 18px;
             color: #888;
-            text-align: left;
+            text-align: center;
             overflow-y: auto;
             scrollbar-width: thin;
         }
@@ -1040,6 +1050,12 @@
             .history-bar .history-select {
                 min-width: 0;
                 flex: 1 1 auto;
+            }
+        }
+        @media (max-width: 380px) {
+            .group-result .group-number {
+                grid-column: 1 / -1;
+                grid-row: 2;
             }
         }
         .history-select {
@@ -3303,7 +3319,7 @@
                     : '<span class="on-text">✅ Power on all day</span>';
 
             return `
-                <div style="position:relative;">
+                <div class="mini-timeline-container">
                     ${nowMarker}
                     <div class="mini-timeline">${segments}</div>
                     <div class="mini-timeline-ticks">${ticks}</div>
