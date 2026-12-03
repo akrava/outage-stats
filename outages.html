@@ -162,8 +162,15 @@
             margin: 4px 0;
             list-style: none;
         }
+        #groupRanking {
+            display: grid;
+            grid-template-columns: max-content minmax(0, 1fr) max-content;
+            column-gap: 8px;
+        }
         .ranking-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
             align-items: center;
             gap: 8px;
             padding: 4px 12px;
@@ -386,7 +393,6 @@
             }
         }
         @media (max-width: 600px) {
-            .ranking-duration { width: 45px; }
             .detailed-grid-row .group-cell {
                 height: 12px;
             }
@@ -731,7 +737,7 @@
         .group-result {
             display: none;
             margin-top: 15px;
-            padding: 16px;
+            padding: 12px;
             background: rgba(233, 69, 96, 0.1);
             border: 1px solid rgba(233, 69, 96, 0.3);
             border-radius: 8px;
@@ -806,7 +812,7 @@
         .group-result .group-label {
             font-size: 12px;
             color: #888;
-            margin-top: 6px;
+            margin-top: 4px;
             line-height: 1.4;
             text-align: center;
             overflow-wrap: anywhere;
@@ -816,8 +822,8 @@
             grid-template-columns: minmax(0, 1fr);
             grid-template-rows: minmax(38px, 1fr) minmax(0, auto);
             gap: 8px;
-            height: 104px;
-            margin-top: 12px;
+            height: 88px;
+            margin-top: 10px;
         }
         .mini-timeline-empty {
             grid-row: 1 / -1;
@@ -928,8 +934,8 @@
             color: #fbbf24;
         }
         .group-result .group-percentile {
-            margin-top: 10px;
-            min-height: 56px;
+            margin-top: 8px;
+            min-height: 46px;
             font-size: 13px;
             color: #ccc;
             line-height: 1.5;
@@ -1025,10 +1031,9 @@
             .group-result {
                 order: 1;
                 margin: 0 0 16px;
-                padding: 14px;
             }
             .group-result .group-percentile {
-                min-height: 30px;
+                min-height: 26px;
             }
             .group-result .group-percentile > br,
             .group-result .group-percentile .percentile-comment {
@@ -2904,7 +2909,7 @@
 
             durationGroups.forEach((dg, i) => {
                 const rank = i + 1;
-                const barPct = maxMin > 0 ? Math.max(Math.round((dg.minutes / maxMin) * 100), dg.minutes > 0 ? 3 : 0) : 0;
+                const barPct = maxMin > 0 ? Math.max((dg.minutes / maxMin) * 100, dg.minutes > 0 ? 3 : 0) : 0;
                 const isTop = rank <= 3;
                 const isBottom = rank > totalRanks - 3;
 
