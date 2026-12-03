@@ -28,6 +28,8 @@ A top-level overview showing total groups, max/min/average outage duration, and 
 
 Address lookup by street and building number. Once you find your outage group, it's saved to local storage so you see your schedule immediately on future visits. Shows your group number, outage windows, and a percentile ranking compared to other groups.
 
+On mobile, the saved group card sits above the address fields with space around it. Its schedule area and ranking badge keep their space when no schedule is available; long lists of outage windows scroll inside the card.
+
 <img src="screenshots/find-your-group.png" alt="Find a Kyiv outage group by street and building" width="100%">
 
 ### Outage Intensity Heatmap

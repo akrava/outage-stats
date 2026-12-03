@@ -731,7 +731,7 @@
         .group-result {
             display: none;
             margin-top: 15px;
-            padding: 12px 18px;
+            padding: 16px;
             background: rgba(233, 69, 96, 0.1);
             border: 1px solid rgba(233, 69, 96, 0.3);
             border-radius: 8px;
@@ -741,16 +741,20 @@
         .group-result.visible {
             display: block;
         }
-        .group-result-actions {
-            position: absolute;
-            top: 8px;
-            right: 8px;
+        .group-result-header {
             display: flex;
-            gap: 4px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .group-result-actions {
+            display: flex;
+            flex-shrink: 0;
+            gap: 6px;
         }
         .group-action-btn {
-            width: 26px;
-            height: 26px;
+            width: 32px;
+            height: 32px;
             border: none;
             border-radius: 6px;
             background: rgba(255,255,255,0.08);
@@ -790,34 +794,47 @@
             font-size: 1.6em;
             font-weight: bold;
             color: #e94560;
+            min-width: 0;
+            text-align: left;
         }
         .group-result .group-label {
             font-size: 12px;
             color: #888;
-            margin-top: 4px;
+            margin-top: 6px;
+            line-height: 1.4;
+            text-align: left;
+            overflow-wrap: anywhere;
         }
         .group-result .group-schedule {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: 38px minmax(0, 1fr);
+            gap: 8px;
+            height: 104px;
             margin-top: 12px;
         }
         .mini-timeline-empty {
+            grid-row: 1 / -1;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 22px;
-            border: 1px dashed #333;
+            padding: 12px;
+            border: 1px dashed #475569;
             border-radius: 6px;
-            color: #777;
+            color: #94a3b8;
             font-size: 12px;
         }
         .mini-timeline {
             position: relative;
-            height: 22px;
+            height: 26px;
             border-radius: 6px;
             overflow: hidden;
             display: flex;
             background: #1a1a2e;
         }
         .mini-timeline-seg {
+            flex-shrink: 0;
+            min-width: 0;
             height: 100%;
             position: relative;
             display: flex;
@@ -862,11 +879,17 @@
             color: #666;
             transform: translateX(-50%);
         }
+        .mini-timeline-tick:first-child {
+            transform: none;
+        }
+        .mini-timeline-tick:last-child {
+            transform: translateX(-100%);
+        }
         .mini-timeline-now {
             position: absolute;
             top: 0;
             width: 2px;
-            height: 22px;
+            height: 26px;
             background: #fbbf24;
             z-index: 2;
             pointer-events: none;
@@ -881,9 +904,12 @@
             color: #fbbf24;
         }
         .mini-timeline-summary {
-            margin-top: 6px;
             font-size: 12px;
+            line-height: 18px;
             color: #888;
+            text-align: left;
+            overflow-y: auto;
+            scrollbar-width: thin;
         }
         .mini-timeline-summary .off-text { color: #ef4444; }
         .mini-timeline-summary .on-text { color: #10b981; }
@@ -893,6 +919,7 @@
         }
         .group-result .group-percentile {
             margin-top: 10px;
+            min-height: 56px;
             font-size: 13px;
             color: #ccc;
             line-height: 1.5;
@@ -983,21 +1010,15 @@
                 flex-direction: column;
             }
             .address-lookup .heatmap-title {
-                margin-bottom: 3px;
+                margin-bottom: 12px;
             }
             .group-result {
                 order: 1;
-                margin-top: 0;
-                padding: 8px 12px 0;
-            }
-            .group-result .group-label {
-                margin-top: 2px;
-            }
-            .group-result .group-schedule {
-                margin-top: 6px;
+                margin: 0 0 16px;
+                padding: 14px;
             }
             .group-result .group-percentile {
-                margin-top: 4px;
+                min-height: 30px;
             }
             .group-result .group-percentile > br,
             .group-result .group-percentile .percentile-comment {
@@ -1439,11 +1460,13 @@
                 </div>
             </div>
             <div class="group-result" id="groupResult">
-                <div class="group-result-actions">
-                    <button class="group-action-btn" id="btnHideGroup" title="Hide">✕</button>
-                    <button class="group-action-btn danger" id="btnClearGroup" title="Forget saved group">🗑</button>
+                <div class="group-result-header">
+                    <div class="group-number" id="groupNumber"></div>
+                    <div class="group-result-actions">
+                        <button class="group-action-btn" id="btnHideGroup" title="Hide" aria-label="Hide saved group">✕</button>
+                        <button class="group-action-btn danger" id="btnClearGroup" title="Forget saved group" aria-label="Forget saved group">🗑</button>
+                    </div>
                 </div>
-                <div class="group-number" id="groupNumber"></div>
                 <div class="group-label" id="groupLabel"></div>
                 <div class="group-schedule" id="groupSchedule"></div>
                 <div class="group-percentile" id="groupPercentile"></div>
@@ -3285,7 +3308,7 @@
                     <div class="mini-timeline">${segments}</div>
                     <div class="mini-timeline-ticks">${ticks}</div>
                 </div>
-                <div class="mini-timeline-summary">${summary}${possibleSummary}</div>
+                <div class="mini-timeline-summary" tabindex="0" role="region" aria-label="Outage windows">${summary}${possibleSummary}</div>
             `;
         }
 
