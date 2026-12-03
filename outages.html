@@ -2606,7 +2606,7 @@
             
             // Add legend below labels (same style as Outages Over Time)
             const legendContainer = document.getElementById('powerStatusLegend');
-            legendContainer.innerHTML = '<span style="color:#ef4444;">●</span> Power OFF &nbsp;&nbsp; <span style="color:#10b981;">●</span> Power ON &nbsp;&nbsp; <span style="color:#888;">Possible outages are not counted</span>';
+            legendContainer.innerHTML = '<span style="color:#ef4444;">●</span> Power OFF &nbsp;&nbsp; <span style="color:#10b981;">●</span> Power ON';
         }
 
         function renderDetailedGrid(groupHourData, groups) {
@@ -3765,11 +3765,13 @@
                 floatingTitle = 'No schedule from the selected source for this date';
             }
 
-            const note = document.createElement('p');
-            if (!view.displayed) note.textContent = unavailableMessage(view);
-            else if (cls === 'emergency') note.textContent = 'This is a plan; emergency shutdowns may override it.';
-            else note.textContent = 'This is a plan, not actual power status.';
-            notes.appendChild(note);
+            if (!view.displayed || cls === 'emergency') {
+                const note = document.createElement('p');
+                note.textContent = !view.displayed
+                    ? unavailableMessage(view)
+                    : 'This is a plan; emergency shutdowns may override it.';
+                notes.appendChild(note);
+            }
             renderDtekNotice(isSnapshot ? null : dtekState.attention, isSnapshot);
 
             if (isSnapshot) {
